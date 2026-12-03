@@ -1,0 +1,641 @@
+{
+ "stations": {
+  "pcmc": {
+   "en": "PCMC",
+   "mr": "पीसीएमसी"
+  },
+  "santtukaram": {
+   "en": "Sant Tukaram Nagar",
+   "mr": "संत तुकाराम नगर"
+  },
+  "bhosari": {
+   "en": "Bhosari (Nashik Phata)",
+   "mr": "भोसरी (नाशिक फाटा)"
+  },
+  "kasarwadi": {
+   "en": "Kasarwadi",
+   "mr": "कासारवाडी"
+  },
+  "phugewadi": {
+   "en": "Phugewadi",
+   "mr": "फुगेवाडी"
+  },
+  "dapodi": {
+   "en": "Dapodi",
+   "mr": "दापोडी"
+  },
+  "bopodi": {
+   "en": "Bopodi",
+   "mr": "बोपोडी"
+  },
+  "khadki": {
+   "en": "Khadki",
+   "mr": "खडकी"
+  },
+  "rangehills": {
+   "en": "Range Hills",
+   "mr": "रेंज हिल्स"
+  },
+  "shivajinagar": {
+   "en": "Shivaji Nagar",
+   "mr": "शिवाजीनगर"
+  },
+  "civilcourt": {
+   "en": "Civil Court",
+   "mr": "सिव्हिल कोर्ट"
+  },
+  "budhwar": {
+   "en": "Budhwar Peth",
+   "mr": "बुधवार पेठ"
+  },
+  "mandai": {
+   "en": "Mandai",
+   "mr": "मंडई"
+  },
+  "swargate": {
+   "en": "Swargate",
+   "mr": "स्वारगेट"
+  },
+  "vanaz": {
+   "en": "Vanaz",
+   "mr": "वनाज"
+  },
+  "anandnagar": {
+   "en": "Anand Nagar",
+   "mr": "आनंद नगर"
+  },
+  "idealcolony": {
+   "en": "Ideal Colony",
+   "mr": "आयडियल कॉलनी"
+  },
+  "nalstop": {
+   "en": "Nal Stop",
+   "mr": "नळ स्टॉप"
+  },
+  "garware": {
+   "en": "Garware College",
+   "mr": "गरवारे कॉलेज"
+  },
+  "deccan": {
+   "en": "Deccan Gymkhana",
+   "mr": "डेक्कन जिमखाना"
+  },
+  "sambhaji": {
+   "en": "Sambhaji Udyan",
+   "mr": "संभाजी उद्यान"
+  },
+  "pmc": {
+   "en": "PMC",
+   "mr": "पीएमसी"
+  },
+  "mangalwar": {
+   "en": "Mangalwar Peth",
+   "mr": "मंगळवार पेठ"
+  },
+  "punestation": {
+   "en": "Pune Railway Station",
+   "mr": "पुणे रेल्वे स्टेशन"
+  },
+  "rubyhall": {
+   "en": "Ruby Hall Clinic",
+   "mr": "रुबी हॉल क्लिनिक"
+  },
+  "bundgarden": {
+   "en": "Bund Garden",
+   "mr": "बंड गार्डन"
+  },
+  "yerawada": {
+   "en": "Yerawada",
+   "mr": "येरवडा"
+  },
+  "kalyaninagar": {
+   "en": "Kalyani Nagar",
+   "mr": "कल्याणी नगर"
+  },
+  "ramwadi": {
+   "en": "Ramwadi",
+   "mr": "रामवाडी"
+  },
+  "maan": {
+   "en": "Maan (Megapolis Circle)",
+   "mr": "माण (मेगापोलिस सर्कल)"
+  },
+  "infosys2": {
+   "en": "Infosys Phase II",
+   "mr": "इन्फोसिस फेज 2"
+  },
+  "hinjewadi": {
+   "en": "Hinjewadi",
+   "mr": "हिंजवडी"
+  },
+  "wakad": {
+   "en": "Wakad Chowk",
+   "mr": "वाकड चौक"
+  },
+  "balewadistadium": {
+   "en": "Balewadi Stadium",
+   "mr": "बालेवाडी स्टेडियम"
+  },
+  "balewadiphata": {
+   "en": "Balewadi Phata",
+   "mr": "बालेवाडी फाटा"
+  },
+  "baner": {
+   "en": "Baner",
+   "mr": "बाणेर"
+  },
+  "krishi": {
+   "en": "Krishi Anusandhan",
+   "mr": "कृषी अनुसंधान"
+  },
+  "sppu": {
+   "en": "University (SPPU)",
+   "mr": "विद्यापीठ (SPPU)"
+  },
+  "agricollege": {
+   "en": "Agriculture College",
+   "mr": "कृषी महाविद्यालय"
+  }
+ },
+ "lines": {
+  "purple": {
+   "name": {
+    "en": "Purple",
+    "mr": "पर्पल",
+    "hi": "पर्पल"
+   },
+   "op": "maha",
+   "first": 360,
+   "last": 1380,
+   "st": [
+    "pcmc",
+    "santtukaram",
+    "bhosari",
+    "kasarwadi",
+    "phugewadi",
+    "dapodi",
+    "bopodi",
+    "khadki",
+    "rangehills",
+    "shivajinagar",
+    "civilcourt",
+    "budhwar",
+    "mandai",
+    "swargate"
+   ]
+  },
+  "aqua": {
+   "name": {
+    "en": "Aqua",
+    "mr": "ॲक्वा",
+    "hi": "एक्वा"
+   },
+   "op": "maha",
+   "first": 360,
+   "last": 1380,
+   "st": [
+    "vanaz",
+    "anandnagar",
+    "idealcolony",
+    "nalstop",
+    "garware",
+    "deccan",
+    "sambhaji",
+    "pmc",
+    "civilcourt",
+    "mangalwar",
+    "punestation",
+    "rubyhall",
+    "bundgarden",
+    "yerawada",
+    "kalyaninagar",
+    "ramwadi"
+   ]
+  },
+  "pink": {
+   "name": {
+    "en": "Pink",
+    "mr": "पिंक",
+    "hi": "पिंक"
+   },
+   "op": "pmrda",
+   "first": 360,
+   "last": 1420,
+   "st": [
+    "maan",
+    "infosys2",
+    "hinjewadi",
+    "wakad",
+    "balewadistadium",
+    "balewadiphata",
+    "baner",
+    "krishi",
+    "sppu",
+    "agricollege",
+    "civilcourt"
+   ]
+  }
+ },
+ "places": [
+  {
+   "id": "blueridge",
+   "en": "Blue Ridge, Hinjewadi",
+   "dv": "ब्लू रिज, हिंजवडी",
+   "aliases": [
+    "blue ridge",
+    "blueridge",
+    "ब्लू रिज",
+    "ब्लू रीज"
+   ],
+   "station": "hinjewadi",
+   "km": 1.6,
+   "feeder": 30,
+   "feederUntil": 1290,
+   "note": "blueridge",
+   "shuttle": true
+  },
+  {
+   "id": "phase3",
+   "en": "Hinjewadi Phase 3",
+   "dv": "हिंजवडी फेज 3",
+   "aliases": [
+    "hinjewadi phase 3",
+    "hinjewadi ph 3",
+    "hinjawadi phase 3",
+    "phase 3",
+    "हिंजवडी फेज 3",
+    "फेज 3"
+   ],
+   "station": "maan",
+   "km": 1.8,
+   "feeder": 20,
+   "note": "itpark",
+   "shuttle": true
+  },
+  {
+   "id": "infosys",
+   "en": "Infosys, Hinjewadi Phase 2",
+   "dv": "इन्फोसिस, हिंजवडी फेज 2",
+   "aliases": [
+    "hinjewadi phase 2",
+    "phase 2",
+    "infosys",
+    "wipro",
+    "इन्फोसिस",
+    "फेज 2"
+   ],
+   "station": "infosys2",
+   "km": 0.6
+  },
+  {
+   "id": "hinjewadi1",
+   "en": "Hinjewadi Phase 1",
+   "dv": "हिंजवडी फेज 1",
+   "aliases": [
+    "hinjewadi phase 1",
+    "hinjewadi ph 1",
+    "phase 1",
+    "hinjewadi",
+    "hinjawadi",
+    "हिंजवडी फेज 1",
+    "हिंजवडी",
+    "हिंजेवाडी"
+   ],
+   "station": "hinjewadi",
+   "km": 0.9,
+   "feeder": 20
+  },
+  {
+   "id": "wakad",
+   "en": "Wakad",
+   "dv": "वाकड",
+   "aliases": [
+    "wakad",
+    "वाकड"
+   ],
+   "station": "wakad",
+   "km": 1.2,
+   "feeder": 25,
+   "shuttle": true
+  },
+  {
+   "id": "balewadi",
+   "en": "Balewadi High Street",
+   "dv": "बालेवाडी हाय स्ट्रीट",
+   "aliases": [
+    "balewadi high street",
+    "high street",
+    "balewadi",
+    "बालेवाडी"
+   ],
+   "station": "balewadiphata",
+   "km": 0.8
+  },
+  {
+   "id": "baner",
+   "en": "Baner",
+   "dv": "बाणेर",
+   "aliases": [
+    "baner",
+    "बाणेर"
+   ],
+   "station": "baner",
+   "km": 0.7
+  },
+  {
+   "id": "aundh",
+   "en": "Aundh",
+   "dv": "औंध",
+   "aliases": [
+    "aundh",
+    "औंध"
+   ],
+   "station": "krishi",
+   "km": 1.5,
+   "feeder": 20
+  },
+  {
+   "id": "sppu",
+   "en": "Savitribai Phule Pune University",
+   "dv": "सावित्रीबाई फुले पुणे विद्यापीठ",
+   "aliases": [
+    "savitribai phule pune university",
+    "pune university",
+    "university",
+    "sppu",
+    "विद्यापीठ",
+    "यूनिवर्सिटी",
+    "विश्वविद्यालय"
+   ],
+   "station": "sppu",
+   "km": 0.4
+  },
+  {
+   "id": "kothrud",
+   "en": "Kothrud",
+   "dv": "कोथरूड",
+   "aliases": [
+    "kothrud",
+    "कोथरूड"
+   ],
+   "station": "vanaz",
+   "km": 1.4,
+   "feeder": 15,
+   "ebike": true
+  },
+  {
+   "id": "deccan",
+   "en": "Deccan, FC Road",
+   "dv": "डेक्कन",
+   "aliases": [
+    "deccan",
+    "fc road",
+    "fergusson",
+    "डेक्कन"
+   ],
+   "station": "deccan",
+   "km": 0.5
+  },
+  {
+   "id": "shivajinagar",
+   "en": "Shivajinagar",
+   "dv": "शिवाजीनगर",
+   "aliases": [
+    "shivajinagar",
+    "shivaji nagar",
+    "शिवाजीनगर",
+    "शिवाजी नगर"
+   ],
+   "station": "shivajinagar",
+   "km": 0.4,
+   "ebike": true
+  },
+  {
+   "id": "swargate",
+   "en": "Swargate",
+   "dv": "स्वारगेट",
+   "aliases": [
+    "swargate",
+    "स्वारगेट"
+   ],
+   "station": "swargate",
+   "km": 0.2
+  },
+  {
+   "id": "punestation",
+   "en": "Pune Railway Station",
+   "dv": "पुणे रेल्वे स्टेशन",
+   "aliases": [
+    "pune railway station",
+    "pune station",
+    "railway station",
+    "पुणे रेल्वे स्टेशन",
+    "पुणे स्टेशन",
+    "रेल्वे स्टेशन"
+   ],
+   "station": "punestation",
+   "km": 0.2
+  },
+  {
+   "id": "kalyaninagar",
+   "en": "Kalyani Nagar",
+   "dv": "कल्याणी नगर",
+   "aliases": [
+    "kalyani nagar",
+    "kalyaninagar",
+    "कल्याणी नगर",
+    "कल्याणीनगर"
+   ],
+   "station": "kalyaninagar",
+   "km": 0.7
+  },
+  {
+   "id": "airport",
+   "en": "Pune Airport",
+   "dv": "पुणे विमानतळ",
+   "aliases": [
+    "pune airport",
+    "airport",
+    "lohegaon",
+    "विमानतळ",
+    "एयरपोर्ट",
+    "हवाई अड्डा"
+   ],
+   "station": "ramwadi",
+   "km": 4.5,
+   "feeder": 35,
+   "feederUntil": 1320,
+   "note": "airport"
+  },
+  {
+   "id": "kharadi",
+   "en": "Kharadi (EON IT Park)",
+   "dv": "खराडी",
+   "aliases": [
+    "kharadi",
+    "eon",
+    "खराडी"
+   ],
+   "station": "ramwadi",
+   "km": 4.2,
+   "feeder": 30,
+   "note": "kharadi",
+   "shuttle": true
+  },
+  {
+   "id": "pimpri",
+   "en": "Pimpri-Chinchwad",
+   "dv": "पिंपरी-चिंचवड",
+   "aliases": [
+    "pimpri",
+    "chinchwad",
+    "pcmc",
+    "पिंपरी",
+    "चिंचवड"
+   ],
+   "station": "pcmc",
+   "km": 0.6,
+   "ebike": true
+  },
+  {
+   "id": "bhosari",
+   "en": "Bhosari",
+   "dv": "भोसरी",
+   "aliases": [
+    "bhosari",
+    "भोसरी"
+   ],
+   "station": "bhosari",
+   "km": 0.9
+  },
+  {
+   "id": "yerawada",
+   "en": "Yerawada",
+   "dv": "येरवडा",
+   "aliases": [
+    "yerawada",
+    "yerwada",
+    "येरवडा"
+   ],
+   "station": "yerawada",
+   "km": 0.6,
+   "ebike": true
+  },
+  {
+   "id": "civilcourt",
+   "en": "Civil Court",
+   "dv": "सिव्हिल कोर्ट",
+   "aliases": [
+    "civil court",
+    "district court",
+    "सिव्हिल कोर्ट",
+    "जिल्हा न्यायालय"
+   ],
+   "station": "civilcourt",
+   "km": 0.1
+  }
+ ],
+ "parking": [
+  "pcmc",
+  "swargate",
+  "vanaz",
+  "ramwadi",
+  "maan",
+  "hinjewadi",
+  "wakad",
+  "balewadistadium",
+  "civilcourt",
+  "punestation",
+  "kalyaninagar",
+  "bhosari"
+ ],
+ "ebike": [
+  "pcmc",
+  "santtukaram",
+  "bhosari",
+  "dapodi",
+  "shivajinagar",
+  "vanaz",
+  "idealcolony",
+  "garware",
+  "yerawada",
+  "ramwadi"
+ ],
+ "busy": {
+  "civilcourt": 1.35,
+  "swargate": 1.25,
+  "punestation": 1.25,
+  "hinjewadi": 1.3,
+  "wakad": 1.2,
+  "maan": 1.2,
+  "infosys2": 1.2,
+  "pcmc": 1.15,
+  "ramwadi": 1.1,
+  "vanaz": 1.05,
+  "sppu": 1.1,
+  "deccan": 1.05
+ },
+ "share_auto": {
+  "wakad": [
+   "Dange Chowk",
+   "डांगे चौक"
+  ],
+  "hinjewadi": [
+   "Hinjewadi Phase 1 and 2",
+   "हिंजवडी फेज 1, 2"
+  ],
+  "ramwadi": [
+   "Kharadi and Viman Nagar",
+   "खराडी, विमान नगर"
+  ],
+  "swargate": [
+   "Katraj and Dhankawadi",
+   "कात्रज, धनकवडी"
+  ],
+  "pcmc": [
+   "Pimpri and Chinchwad",
+   "पिंपरी, चिंचवड"
+  ],
+  "vanaz": [
+   "Kothrud and Warje",
+   "कोथरूड, वारजे"
+  ]
+ },
+ "taxi_stands": [
+  "punestation",
+  "swargate",
+  "ramwadi",
+  "civilcourt",
+  "pcmc",
+  "maan"
+ ],
+ "connect": {
+  "swargate": [
+   "msrtc",
+   "pmpmlHub"
+  ],
+  "shivajinagar": [
+   "msrtc",
+   "localTrain"
+  ],
+  "punestation": [
+   "railway",
+   "pmpmlHub"
+  ],
+  "khadki": [
+   "localTrain"
+  ],
+  "kasarwadi": [
+   "localTrain"
+  ],
+  "ramwadi": [
+   "airportFeeder"
+  ],
+  "civilcourt": [
+   "allLines"
+  ],
+  "pcmc": [
+   "pmpmlHub"
+  ]
+ }
+}

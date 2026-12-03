@@ -1,0 +1,2118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MetroSaathi – Pune door-to-door commute app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F5; --surface:#FFFFFF; --surface-2:#F3F5F9; --ink:#16213B; --muted:#58627A; --line:#D6DCE6;
+  --purple:#7B2D8E; --aqua:#0E8A9E; --pink:#CF3B73; --bus:#C47A08; --ebike:#2C8653; --auto:#2B2F3A; --walk:#8A93A6;
+  --alert:#A93B28; --alert-bg:#FBECE8; --info-bg:#E7F3F5; --ok:#2C8653; --ok-bg:#E6F4EC;
+  --sign:#16213B; --sign-ink:#FFFFFF; --focus:#0E8A9E; --on-c:#FFFFFF; --pool:#5B4BB7; --share:#B0521D;
+  --font-body:"Mukta","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif;
+  --font-display:"Baloo 2","Mukta","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --top-h:64px;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1322; --surface:#141E35; --surface-2:#1A2640; --ink:#E6EBF4; --muted:#9BA6BC; --line:#2A3757;
+    --purple:#B67ACB; --aqua:#4CC1D4; --pink:#F06C9B; --bus:#EDAA42; --ebike:#5CC48A; --auto:#D7DCE6; --walk:#7D889E;
+    --alert:#F08A73; --alert-bg:#3A201C; --info-bg:#123039; --ok:#5CC48A; --ok-bg:#15301F;
+    --sign:#1D2A4D; --sign-ink:#FFFFFF; --focus:#4CC1D4; --on-c:#0C1322; --pool:#A898F2; --share:#EC9466;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1322; --surface:#141E35; --surface-2:#1A2640; --ink:#E6EBF4; --muted:#9BA6BC; --line:#2A3757;
+  --purple:#B67ACB; --aqua:#4CC1D4; --pink:#F06C9B; --bus:#EDAA42; --ebike:#5CC48A; --auto:#D7DCE6; --walk:#7D889E;
+  --alert:#F08A73; --alert-bg:#3A201C; --info-bg:#123039; --ok:#5CC48A; --ok-bg:#15301F;
+  --sign:#1D2A4D; --sign-ink:#FFFFFF; --focus:#4CC1D4; --on-c:#0C1322; --pool:#A898F2; --share:#EC9466;
+  color-scheme:dark;
+}
+:root[data-size="large"]{font-size:115%}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(var(--top-h) + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1.0625rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sign)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0;font-weight:800}
+p{margin:0}
+svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Top bar */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--sign);color:var(--sign-ink)}
+.topbar-in{max-width:1040px;margin:0 auto;height:var(--top-h);padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:1.35rem}
+.brand small{display:block;font-size:.8rem;font-weight:600;opacity:.75;line-height:1;margin-top:-2px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.langs{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.langs button{border:0;background:transparent;color:var(--sign-ink);padding:4px 10px;border-radius:999px;font-size:.875rem;font-weight:600;cursor:pointer}
+.langs button[aria-pressed="true"]{background:#fff;color:#16213B}
+.icon-link{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--sign-ink)}
+.icon-link:hover{background:rgba(255,255,255,.12)}
+button.icon-link{border:0;background:transparent;cursor:pointer;padding:0}
+html{transition:background-color .2s}
+.stripes{display:flex;height:5px}.stripes span{flex:1}
+.stripes span:nth-child(1){background:#9A49B0}.stripes span:nth-child(2){background:#17A2B8}.stripes span:nth-child(3){background:#E2558A}
+@media (max-width:420px){.brand small{display:none}.langs button{padding:4px 7px}.topbar-in{padding:0 10px;gap:6px}.top-actions{gap:2px}.icon-link{width:34px;height:34px}.brand{font-size:1.15rem;gap:6px}.brand svg{width:28px;height:28px}}
+
+/* Shell + nav */
+.shell{max-width:1040px;margin:0 auto;padding:0 16px}
+main{padding:20px 0 calc(96px + env(safe-area-inset-bottom,0px));min-width:0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.75rem;font-weight:600;padding:4px 2px;border-radius:12px;max-width:110px}
+.tabbar a svg.i{width:24px;height:24px}
+.tabbar a[aria-current="page"]{color:var(--ink)}
+.tabbar a[aria-current="page"] svg.i{stroke-width:2.6}
+@media (min-width:900px){
+  .shell{display:grid;grid-template-columns:190px minmax(0,700px);gap:40px;justify-content:center}
+  .tabbar{position:sticky;top:calc(var(--top-h) + 5px + env(safe-area-inset-top,0px));align-self:start;flex-direction:column;justify-content:flex-start;gap:4px;border:0;background:transparent;padding:20px 0 0}
+  .tabbar a{flex-direction:row;gap:12px;font-size:1rem;padding:10px 14px;max-width:none}
+  .tabbar a[aria-current="page"]{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+  main{padding-bottom:48px}
+}
+
+/* Generic blocks */
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}
+.v-head{display:grid;gap:4px}
+.v-head h1{font-size:1.85rem}
+.lead{color:var(--muted);font-size:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:1.25rem;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font-weight:600;cursor:pointer;padding:0;font-size:.95rem;justify-self:start}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 14px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn-primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn-primary:hover{opacity:.92}
+.btn-big{width:100%;padding:13px 16px;font-size:1.05rem;border-radius:14px}
+.btn-danger{background:var(--alert);border-color:var(--alert);color:var(--on-c)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.linkbtn{border:0;background:none;padding:0;color:var(--aqua);font-weight:600;cursor:pointer;font-size:.95rem}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+
+/* Search / ask */
+.ask{display:flex;gap:8px;align-items:center;background:var(--surface);border:2px solid var(--ink);border-radius:999px;padding:5px 5px 5px 16px}
+.ask input{flex:1;min-width:0;border:0;background:transparent;font-size:1.05rem;padding:6px 0}
+.ask input:focus{outline:none}
+.ask:focus-within{box-shadow:0 0 0 3px var(--focus)}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--surface-2);color:var(--ink)}
+.round.dark{background:var(--ink);color:var(--surface)}
+.round.live{background:var(--pink);color:var(--on-c)}
+.examples{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.examples button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.875rem;cursor:pointer;white-space:nowrap}
+
+/* Home */
+.hello h1{font-size:2rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px;cursor:pointer;font-weight:700;font-size:1rem;text-decoration:none;color:var(--ink)}
+.tile:hover{border-color:var(--ink)}
+.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:var(--on-c)}
+.tile .ic svg.i{width:22px;height:22px}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shortcut{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left}
+.shortcut b{display:block;font-size:1rem}
+.shortcut span span{font-size:.85rem;color:var(--muted)}
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;background:var(--alert-bg);border-left:5px solid var(--alert);font-size:.95rem}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li+li{border-top:1px solid var(--line)}
+.list button,.list .li{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:10px 2px;text-align:left;cursor:pointer;font-size:1rem}
+.list .sub{display:block;font-size:.85rem;color:var(--muted)}
+.updates p{font-size:.95rem;padding:8px 0}
+.updates p+p{border-top:1px solid var(--line)}
+
+/* Next trains board */
+.board{display:grid;gap:8px}
+.board-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface-2)}
+.lbadge{display:inline-block;width:12px;height:30px;border-radius:6px;background:var(--c)}
+.board-row b{font-variant-numeric:tabular-nums}
+
+/* Plan form */
+.ftitle{font-weight:700;font-size:.95rem;margin-bottom:6px}
+.fromto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.card[style*="display:grid"]{grid-template-columns:minmax(0,1fr)}
+.fld{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--surface-2)}
+.fld label{font-size:.85rem;color:var(--muted);width:3.2em;flex:none}
+.fld input,.fld select{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;font-size:1rem}
+.fld input:focus,.fld select:focus{outline:none}
+.fld:focus-within{border-color:var(--focus)}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:7px 6px;font-weight:600;font-size:.9rem;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.timepick{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface-2);font-size:1rem}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.switch input{appearance:none;flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--aqua)}
+.switch input:checked::after{transform:translateX(18px)}
+.msg{border-radius:12px;padding:10px 14px;background:var(--info-bg);font-size:.95rem}
+.msg.warn{background:var(--alert-bg)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:.875rem;cursor:pointer}
+
+/* Route options */
+.route{display:grid;gap:8px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px;cursor:pointer;width:100%}
+.route:hover{border-color:var(--ink)}
+.route.best{border:2px solid var(--ink)}
+.route-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.route-top b{font-family:var(--font-display);font-size:1.6rem;line-height:1}
+.route-top .fare{font-family:var(--font-display);font-size:1.2rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--c);color:var(--on-c)}
+.chip.walk{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.chip.auto{color:var(--surface)}
+.chips .sep{color:var(--muted);font-size:.8rem}
+
+/* Trip strip map */
+.say{font-size:1.05rem}
+.trip-head{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font-family:var(--font-display);font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.strip{list-style:none;margin:0;padding:0}
+.node{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start}
+.node .dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--surface);justify-self:center;margin-top:4px}
+.node.place .dot{background:var(--ink)}
+.node.change .dot{width:24px;height:24px;border-width:6px;margin-top:1px}
+.node .name{font-weight:700;line-height:1.3}
+.node .time{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.node-note{font-size:.875rem;color:var(--muted);margin-top:2px}
+.leg{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.leg .rail{justify-self:center;width:8px;border-radius:4px;background:var(--c);margin:3px 0}
+.leg.walk .rail{width:4px;background:repeating-linear-gradient(to bottom,var(--walk) 0 5px,transparent 5px 10px)}
+.leg .body{padding:6px 0 12px}
+.dur{font-size:.875rem;color:var(--muted);margin-left:6px}
+.instr{margin-top:3px;font-size:.98rem;line-height:1.4}
+.alts{font-size:.85rem;color:var(--muted);margin-top:3px}
+.notes{display:grid;gap:8px}
+.note{border-radius:12px;padding:9px 12px;font-size:.93rem;line-height:1.4;background:var(--info-bg);border-left:4px solid var(--aqua)}
+.note.warn{background:var(--alert-bg);border-left-color:var(--alert)}
+.sticky-actions{display:grid;gap:8px}
+details.ai{border-top:1px solid var(--line);padding-top:10px}
+details.ai summary{cursor:pointer;font-weight:700}
+.trace{list-style:none;counter-reset:s;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.trace li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px}
+.trace li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:700;grid-row:span 2}
+.fn{font-family:var(--font-mono);font-size:.8rem;overflow-wrap:anywhere}
+.fn b{color:var(--aqua);font-weight:600}
+.res{margin:0;font-family:var(--font-mono);font-size:.75rem;background:var(--surface-2);border-radius:8px;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}
+
+/* Live trip */
+.progress{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ink);transition:width .25s}
+.now-card{border-radius:20px;padding:20px;background:var(--surface);border:2px solid var(--c);display:grid;gap:10px}
+.now-card .big{font-family:var(--font-display);font-size:1.6rem;line-height:1.2;font-weight:700}
+.now-card .when{font-size:1rem;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:.93rem;color:var(--muted)}
+.steps li .d{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted);flex:none}
+.steps li.done{text-decoration:line-through}
+.steps li.done .d{background:var(--muted)}
+.steps li.cur{color:var(--ink);font-weight:700}
+.steps li.cur .d{border-color:var(--ink);background:var(--ink)}
+.done-card{text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 16px}
+.done-card .ok{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center}
+.done-card .ok svg.i{width:34px;height:34px;stroke-width:3}
+
+/* Lines */
+.line-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.line-tabs button{border:2px solid var(--c);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer}
+.line-tabs button[aria-pressed="true"]{background:var(--c);color:var(--on-c)}
+.netmap{width:100%;height:auto;display:block}
+.stations{list-style:none;margin:0;padding:0}
+.stations li{position:relative}
+.stations button{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;border:0;background:none;padding:9px 0;text-align:left;cursor:pointer;font-size:1rem}
+.stations button:hover .sn{text-decoration:underline}
+.stations .track{position:absolute;left:13px;top:0;bottom:0;width:6px;background:var(--c)}
+.stations li:first-child .track{top:50%}
+.stations li:last-child .track{bottom:50%}
+.stations .sd{position:relative;z-index:1;justify-self:center;width:18px;height:18px;border-radius:50%;background:var(--surface);border:4px solid var(--c)}
+.stations .sd.x{width:22px;height:22px;border:5px solid var(--ink)}
+.stations .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:.75rem;font-weight:600;padding:0 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fac div{display:flex;align-items:center;gap:8px;font-size:.93rem;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.fac .no{opacity:.5;text-decoration:line-through}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;padding-top:8px}
+.bars div{flex:1;background:var(--aqua);border-radius:3px 3px 0 0;opacity:.45;min-height:3px}
+.bars div.now{opacity:1;background:var(--ink)}
+.bars-x{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:4px}
+
+/* Report */
+.issue-chips{display:flex;flex-wrap:wrap;gap:6px}
+.issue-chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.93rem;font-weight:500;cursor:pointer}
+.issue-chips button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pick-row{display:flex;flex-wrap:wrap;gap:8px}
+.upload{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--muted);border-radius:12px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:.95rem;background:var(--surface)}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}
+.upload:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.photo-prev{display:flex;align-items:center;gap:10px}
+.photo-prev img{width:80px;height:80px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+textarea.ta,select.sel{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);font-size:1rem;resize:vertical}
+.kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:.95rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.sev-high{color:var(--alert)}
+.draft{padding:10px 12px;background:var(--surface-2);border-radius:12px;white-space:pre-wrap;font-size:.9rem;line-height:1.45}
+.status{font-size:.75rem;font-weight:700;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.status.sent{background:var(--surface-2);border:1px solid var(--line)}
+.status.forwarded{background:var(--info-bg);color:var(--aqua)}
+.status.fixed{background:var(--ok-bg);color:var(--ok)}
+.hot{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hot li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.93rem}
+.hot .bar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.hot .bar i{display:block;height:100%;background:var(--alert);border-radius:4px}
+.hot li.fresh{background:var(--info-bg);border-radius:10px;padding:6px 8px;margin:-6px -8px}
+
+/* Insights */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--font-display);font-size:1.7rem;line-height:1.1}
+.kpi span{font-size:.85rem;color:var(--muted)}
+.langbar{display:flex;height:18px;border-radius:9px;overflow:hidden;margin:8px 0}
+.langbar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.875rem}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.cluster{display:grid;gap:4px;padding:10px 0}
+.cluster+.cluster{border-top:1px solid var(--line)}
+.proposal{padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:.95rem;line-height:1.5}
+.flow{display:grid;gap:6px;justify-items:center;text-align:center}
+.flow .box{width:min(100%,360px);border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-2);font-size:.93rem}
+.flow .box b{display:block;font-size:1rem}
+.flow .box.ai{border:2px solid var(--aqua);background:var(--info-bg)}
+.flow .arrow{color:var(--muted);font-size:1.1rem;line-height:1}
+.flow .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;width:100%}
+.code{font-family:var(--font-mono);font-size:.75rem;background:var(--surface-2);border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0 0;line-height:1.5}
+
+/* Prefs */
+.pref{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0}
+.pref+.pref{border-top:1px solid var(--line)}
+.pref label.t{font-weight:700}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);font-size:1rem;min-width:0}
+
+.demo-note{font-size:.8rem;color:var(--muted);text-align:center;padding-top:10px}
+
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:18px;width:min(460px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(12,19,34,.55)}
+dialog h3{font-size:1.4rem;margin-bottom:10px}
+dialog textarea{width:100%;min-height:210px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2);font-size:.9rem;resize:vertical}
+.toast-wrap{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:30}
+@media (min-width:900px){.toast-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+.toast{background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-size:.95rem;pointer-events:auto;max-width:520px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+/* Crowd, pooling, fares */
+.coaches{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.coach{width:30px;height:14px;border-radius:4px;background:var(--lvl)}
+.coach-big{flex:1;min-width:84px;border-radius:10px;padding:7px 4px;text-align:center;font-size:.8rem;font-weight:700;line-height:1.25;color:var(--on-c);background:var(--lvl)}
+.lv0{--lvl:var(--ok)}.lv1{--lvl:var(--bus)}.lv2{--lvl:var(--alert)}
+.spinner{width:28px;height:28px;flex:none;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.li svg.i{vertical-align:-3px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#home" aria-label="MetroSaathi home">
+      <svg width="34" height="34" viewBox="0 0 46 46" aria-hidden="true">
+        <line x1="4" y1="8" x2="23" y2="23" stroke="#B57AD0" stroke-width="6" stroke-linecap="round"/>
+        <line x1="4" y1="38" x2="23" y2="23" stroke="#4CC3D6" stroke-width="6" stroke-linecap="round"/>
+        <line x1="42" y1="23" x2="23" y2="23" stroke="#F06D9C" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="23" cy="23" r="8" fill="#16213B" stroke="#fff" stroke-width="4"/>
+      </svg>
+      <span>MetroSaathi<small lang="mr">मेट्रोसाथी</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="mr" aria-pressed="false" lang="mr">मराठी</button>
+        <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button>
+      </div>
+      <button type="button" class="icon-link" id="themeBtn" data-act="toggleTheme" aria-label="Theme"></button>
+      <a class="icon-link" href="#prefs" data-i18n-aria="prefsTitle" aria-label="Settings">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+</header>
+
+<div class="shell">
+  <nav class="tabbar" aria-label="Main">
+    <a href="#home" data-nav="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome"></span></a>
+    <a href="#plan" data-nav="plan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H17"/></svg><span data-i18n="navPlan"></span></a>
+    <a href="#lines" data-nav="lines"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l2-4M15 21l-2-4"/><circle cx="9" cy="13.5" r=".6"/><circle cx="15" cy="13.5" r=".6"/></svg><span data-i18n="navLines"></span></a>
+    <a href="#report" data-nav="report"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4.5M12 17.5v.2"/></svg><span data-i18n="navReport"></span></a>
+    <a href="#insights" data-nav="insights"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg><span data-i18n="navInsights"></span></a>
+  </nav>
+  <main id="main">
+    <section class="view" id="v-home" hidden></section>
+    <section class="view" id="v-plan" hidden></section>
+    <section class="view" id="v-routes" hidden></section>
+    <section class="view" id="v-trip" hidden></section>
+    <section class="view" id="v-live" hidden></section>
+    <section class="view" id="v-lines" hidden></section>
+    <section class="view" id="v-station" hidden></section>
+    <section class="view" id="v-report" hidden></section>
+    <section class="view" id="v-insights" hidden></section>
+    <section class="view" id="v-prefs" hidden></section>
+    <section class="view" id="v-pool" hidden></section>
+    <section class="view" id="v-fare" hidden></section>
+    <p class="demo-note"><span data-i18n="demoNote"></span> <span id="apiBadge"></span></p>
+  </main>
+</div>
+
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <h3 id="shareTitle"></h3>
+  <textarea id="shareText" readonly></textarea>
+  <div class="btns" style="justify-content:flex-end;margin-top:10px">
+    <button type="button" class="btn" id="copyBtn"></button>
+    <button type="button" class="btn btn-primary" id="closeDlg"></button>
+  </div>
+</dialog>
+<div class="toast-wrap" aria-live="polite"><div class="toast" id="toast" hidden></div></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<script>
+(function(){
+"use strict";
+/* ================= Utilities ================= */
+var DIG = '०१२३४५६७८९';
+function norm(s){ return String(s).replace(/[०-९]/g, function(d){ return DIG.indexOf(d); }).toLowerCase(); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function mod(t){ return ((t % 1440) + 1440) % 1440; }
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function hhmm(t){ var tm = mod(t); return pad(Math.floor(tm/60)) + ':' + pad(tm % 60); }
+function toMin(v){ if(!v) return null; var p = v.split(':'); return (+p[0])*60 + (+p[1]); }
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= Demo data (simplified, not official) ================= */
+var ST = {
+  pcmc:['PCMC','पीसीएमसी'], santtukaram:['Sant Tukaram Nagar','संत तुकाराम नगर'], bhosari:['Bhosari (Nashik Phata)','भोसरी (नाशिक फाटा)'],
+  kasarwadi:['Kasarwadi','कासारवाडी'], phugewadi:['Phugewadi','फुगेवाडी'], dapodi:['Dapodi','दापोडी'], bopodi:['Bopodi','बोपोडी'],
+  khadki:['Khadki','खडकी'], rangehills:['Range Hills','रेंज हिल्स'], shivajinagar:['Shivaji Nagar','शिवाजीनगर'],
+  civilcourt:['Civil Court','सिव्हिल कोर्ट'], budhwar:['Budhwar Peth','बुधवार पेठ'], mandai:['Mandai','मंडई'], swargate:['Swargate','स्वारगेट'],
+  vanaz:['Vanaz','वनाज'], anandnagar:['Anand Nagar','आनंद नगर'], idealcolony:['Ideal Colony','आयडियल कॉलनी'], nalstop:['Nal Stop','नळ स्टॉप'],
+  garware:['Garware College','गरवारे कॉलेज'], deccan:['Deccan Gymkhana','डेक्कन जिमखाना'], sambhaji:['Sambhaji Udyan','संभाजी उद्यान'],
+  pmc:['PMC','पीएमसी'], mangalwar:['Mangalwar Peth','मंगळवार पेठ'], punestation:['Pune Railway Station','पुणे रेल्वे स्टेशन'],
+  rubyhall:['Ruby Hall Clinic','रुबी हॉल क्लिनिक'], bundgarden:['Bund Garden','बंड गार्डन'], yerawada:['Yerawada','येरवडा'],
+  kalyaninagar:['Kalyani Nagar','कल्याणी नगर'], ramwadi:['Ramwadi','रामवाडी'],
+  maan:['Maan (Megapolis Circle)','माण (मेगापोलिस सर्कल)'], infosys2:['Infosys Phase II','इन्फोसिस फेज 2'], hinjewadi:['Hinjewadi','हिंजवडी'],
+  wakad:['Wakad Chowk','वाकड चौक'], balewadistadium:['Balewadi Stadium','बालेवाडी स्टेडियम'], balewadiphata:['Balewadi Phata','बालेवाडी फाटा'],
+  baner:['Baner','बाणेर'], krishi:['Krishi Anusandhan','कृषी अनुसंधान'], sppu:['University (SPPU)','विद्यापीठ (SPPU)'], agricollege:['Agriculture College','कृषी महाविद्यालय']
+};
+var LINES = {
+  purple:{name:{en:'Purple',mr:'पर्पल',hi:'पर्पल'}, op:'maha', first:360, last:23*60,
+    st:['pcmc','santtukaram','bhosari','kasarwadi','phugewadi','dapodi','bopodi','khadki','rangehills','shivajinagar','civilcourt','budhwar','mandai','swargate']},
+  aqua:{name:{en:'Aqua',mr:'ॲक्वा',hi:'एक्वा'}, op:'maha', first:360, last:23*60,
+    st:['vanaz','anandnagar','idealcolony','nalstop','garware','deccan','sambhaji','pmc','civilcourt','mangalwar','punestation','rubyhall','bundgarden','yerawada','kalyaninagar','ramwadi']},
+  pink:{name:{en:'Pink',mr:'पिंक',hi:'पिंक'}, op:'pmrda', first:360, last:23*60+40,
+    st:['maan','infosys2','hinjewadi','wakad','balewadistadium','balewadiphata','baner','krishi','sppu','agricollege','civilcourt']}
+};
+var LINE_KEYS = ['purple','aqua','pink'];
+function lineOf(id){ return LINE_KEYS.filter(function(k){ return LINES[k].st.indexOf(id) >= 0; }); }
+
+function P(id,en,dv,aliases,station,km,extra){ var o={id:id,en:en,dv:dv,aliases:aliases,station:station,km:km}; if(extra){ for(var k in extra) o[k]=extra[k]; } return o; }
+var PLACES = [
+  P('blueridge','Blue Ridge, Hinjewadi','ब्लू रिज, हिंजवडी',['blue ridge','blueridge','ब्लू रिज','ब्लू रीज'],'hinjewadi',1.6,{feeder:30,feederUntil:21*60+30,note:'blueridge',shuttle:true}),
+  P('phase3','Hinjewadi Phase 3','हिंजवडी फेज 3',['hinjewadi phase 3','hinjewadi ph 3','hinjawadi phase 3','phase 3','हिंजवडी फेज 3','फेज 3'],'maan',1.8,{feeder:20,note:'itpark',shuttle:true}),
+  P('infosys','Infosys, Hinjewadi Phase 2','इन्फोसिस, हिंजवडी फेज 2',['hinjewadi phase 2','phase 2','infosys','wipro','इन्फोसिस','फेज 2'],'infosys2',0.6),
+  P('hinjewadi1','Hinjewadi Phase 1','हिंजवडी फेज 1',['hinjewadi phase 1','hinjewadi ph 1','phase 1','hinjewadi','hinjawadi','हिंजवडी फेज 1','हिंजवडी','हिंजेवाडी'],'hinjewadi',0.9,{feeder:20}),
+  P('wakad','Wakad','वाकड',['wakad','वाकड'],'wakad',1.2,{feeder:25,shuttle:true}),
+  P('balewadi','Balewadi High Street','बालेवाडी हाय स्ट्रीट',['balewadi high street','high street','balewadi','बालेवाडी'],'balewadiphata',0.8),
+  P('baner','Baner','बाणेर',['baner','बाणेर'],'baner',0.7),
+  P('aundh','Aundh','औंध',['aundh','औंध'],'krishi',1.5,{feeder:20}),
+  P('sppu','Savitribai Phule Pune University','सावित्रीबाई फुले पुणे विद्यापीठ',['savitribai phule pune university','pune university','university','sppu','विद्यापीठ','यूनिवर्सिटी','विश्वविद्यालय'],'sppu',0.4),
+  P('kothrud','Kothrud','कोथरूड',['kothrud','कोथरूड'],'vanaz',1.4,{feeder:15,ebike:true}),
+  P('deccan','Deccan, FC Road','डेक्कन',['deccan','fc road','fergusson','डेक्कन'],'deccan',0.5),
+  P('shivajinagar','Shivajinagar','शिवाजीनगर',['shivajinagar','shivaji nagar','शिवाजीनगर','शिवाजी नगर'],'shivajinagar',0.4,{ebike:true}),
+  P('swargate','Swargate','स्वारगेट',['swargate','स्वारगेट'],'swargate',0.2),
+  P('punestation','Pune Railway Station','पुणे रेल्वे स्टेशन',['pune railway station','pune station','railway station','पुणे रेल्वे स्टेशन','पुणे स्टेशन','रेल्वे स्टेशन'],'punestation',0.2),
+  P('kalyaninagar','Kalyani Nagar','कल्याणी नगर',['kalyani nagar','kalyaninagar','कल्याणी नगर','कल्याणीनगर'],'kalyaninagar',0.7),
+  P('airport','Pune Airport','पुणे विमानतळ',['pune airport','airport','lohegaon','विमानतळ','एयरपोर्ट','हवाई अड्डा'],'ramwadi',4.5,{feeder:35,feederUntil:22*60,note:'airport'}),
+  P('kharadi','Kharadi (EON IT Park)','खराडी',['kharadi','eon','खराडी'],'ramwadi',4.2,{feeder:30,note:'kharadi',shuttle:true}),
+  P('pimpri','Pimpri-Chinchwad','पिंपरी-चिंचवड',['pimpri','chinchwad','pcmc','पिंपरी','चिंचवड'],'pcmc',0.6,{ebike:true}),
+  P('bhosari','Bhosari','भोसरी',['bhosari','भोसरी'],'bhosari',0.9),
+  P('yerawada','Yerawada','येरवडा',['yerawada','yerwada','येरवडा'],'yerawada',0.6,{ebike:true}),
+  P('civilcourt','Civil Court','सिव्हिल कोर्ट',['civil court','district court','सिव्हिल कोर्ट','जिल्हा न्यायालय'],'civilcourt',0.1)
+];
+Object.keys(ST).forEach(function(id){ PLACES.push(P('st_'+id, ST[id][0], ST[id][1], [ST[id][0].toLowerCase(), ST[id][1]], id, 0.2)); });
+var ALIASES = [];
+PLACES.forEach(function(p){ p.aliases.forEach(function(a){ ALIASES.push({p:p, a:norm(a)}); }); });
+ALIASES.sort(function(x,y){ return y.a.length - x.a.length; });
+var PICKABLE = PLACES.filter(function(p){ return p.id.indexOf('st_') !== 0; });
+var KNOWN = ['blueridge','phase3','wakad','baner','sppu','kothrud','deccan','swargate','punestation','kalyaninagar','kharadi','airport','pimpri'];
+function placeById(id){ for(var i=0;i<PLACES.length;i++) if(PLACES[i].id===id) return PLACES[i]; return null; }
+
+/* Station facilities (demo) */
+var PARKING = ['pcmc','swargate','vanaz','ramwadi','maan','hinjewadi','wakad','balewadistadium','civilcourt','punestation','kalyaninagar','bhosari'];
+var EBIKE = ['pcmc','santtukaram','bhosari','dapodi','shivajinagar','vanaz','idealcolony','garware','yerawada','ramwadi'];
+var BUSY = {civilcourt:1.35, swargate:1.25, punestation:1.25, hinjewadi:1.3, wakad:1.2, maan:1.2, infosys2:1.2, pcmc:1.15, ramwadi:1.1, vanaz:1.05, sppu:1.1, deccan:1.05};
+var SHARE_AUTO = {wakad:['Dange Chowk','डांगे चौक'], hinjewadi:['Hinjewadi Phase 1 and 2','हिंजवडी फेज 1, 2'], ramwadi:['Kharadi and Viman Nagar','खराडी, विमान नगर'], swargate:['Katraj and Dhankawadi','कात्रज, धनकवडी'], pcmc:['Pimpri and Chinchwad','पिंपरी, चिंचवड'], vanaz:['Kothrud and Warje','कोथरूड, वारजे']};
+var TAXI_STANDS = ['punestation','swargate','ramwadi','civilcourt','pcmc','maan'];
+var CONNECT = {swargate:['msrtc','pmpmlHub'], shivajinagar:['msrtc','localTrain'], punestation:['railway','pmpmlHub'], khadki:['localTrain'], kasarwadi:['localTrain'], ramwadi:['airportFeeder'], civilcourt:['allLines'], pcmc:['pmpmlHub']};
+function feedersAt(st){
+  return PLACES.filter(function(p){ return p.station === st && p.feeder && p.id.indexOf('st_') !== 0; });
+}
+/* ================= Language strings ================= */
+var I18N = {};
+I18N.en = {
+  navHome:'Home', navPlan:'Plan', navLines:'Lines', navReport:'Report', navInsights:'Insights',
+  demoNote:'Prototype with simplified demo data. Timings and fares are not official.',
+  hello:'Namaskar', homeSub:'Where are you going today?',
+  searchPh:'Type or say a trip, e.g. Wakad to Swargate', speak:'Speak your trip', go:'Plan this trip',
+  goHome:'Go home', goWork:'Go to work', toPlace:function(p){ return 'to ' + p; },
+  setPlaces:'Save your home and work for one-tap trips.', addPlaces:'Add places',
+  qPlan:'Plan a trip', qSpeak:'Speak your trip', qReport:'Report a problem', qStepFree:'Step-free trips', qSafe:'Safe ride home', qLines:'Metro lines',
+  nextTrains:'Next trains', at:function(s){ return 'at ' + s; }, changeSt:'Change station', towards:function(s){ return 'Towards ' + s; },
+  inMin:function(a,b){ return b == null ? 'in ' + a + ' min' : 'in ' + a + ' and ' + b + ' min'; }, noTrains:'No more trains today', firstAt:function(t){ return 'First train at ' + t; },
+  updates:'Updates', recent:'Recent trips', saved:'Saved trips', noRecent:'Trips you plan will show up here.',
+  upd:['Pink Line is open with 19 of its 23 stations. More are expected soon.','A single QR ticket for all lines is planned. Until then, tickets that change lines at Civil Court have two QR codes.','E-bikes are available at some Purple and Aqua Line stations.'],
+  lateBanner:'It’s late. At most stations, feeder buses and many autos stop around 10:30 pm, so plans now use a safer last leg.',
+  stepFreeOn:'Step-free trips are on. Plans avoid long walks and use lifts.', stepFreeOff:'Step-free trips are off.',
+  planTitle:'Plan a trip', askLabel:'Say it in your own words', orPick:'Or choose places',
+  from:'From', to:'To', fromPh:'Starting point', toPh:'Destination', swap:'Swap',
+  when:'When', leaveNow:'Leave now', leaveAt:'Leave at', arriveBy:'Arrive by',
+  stepFree:'Step-free route', stepFreeHint:'Avoids long walks and stairs. Good for wheelchairs, prams and older riders.',
+  find:'Find routes', needBoth:'Choose where you’re starting and where you’re going.',
+  unknown:function(n){ return 'I don’t know “' + n + '” yet. Try a nearby area or station:'; },
+  askOther:function(p){ return 'Got it: ' + p + '. Where’s the other end of your trip?'; },
+  notFound:'I couldn’t find both places. Try naming an area like one of these:',
+  same:'These two places share the same nearest station, so the metro won’t help here. Walk or take an auto.',
+  examples:['Blue Ridge to Kothrud before 7 pm','Kalyani Nagar to Wakad at 10:20 pm','Kharadi to SPPU at 9 am'],
+  routesTitle:'Choose a route', editTrip:'Change trip', optBest:'Recommended', optCheap:'Cheapest', optFast:'Fastest',
+  total:'Total', leave:'Leave', arrive:'Arrive', fare:'Est. fare', min:'min',
+  modes:{walk:'Walk',feeder:'Feeder bus',ebike:'E-bike',auto:'Auto or cab',cab:'Cab',metro:'Metro',pool:'Shared cab',shareauto:'Shared auto',bus:'PMPML bus'},
+  lineBadge:function(l){ return l + ' Line'; },
+  summary:function(f,t,m,fare,dep,arr,target){ return 'From ' + f + ' to ' + t + ': about ' + m + ' min, around ₹' + fare + '. ' + (target ? 'Leave by ' + dep + ' to get there by ' + target + '.' : 'Leave at ' + dep + ', arrive around ' + arr + '.'); },
+  sumMissed:function(f,t){ return 'The metro isn’t running for this trip, so here’s the quickest way from ' + f + ' to ' + t + '.'; },
+  stLabel:function(n){ return n + ' station'; },
+  walk:function(km,to){ return 'Walk ' + km + ' km to ' + to; },
+  feeder:function(to,freq,fare){ return 'Take the PMPML feeder bus to ' + to + '. It comes about every ' + freq + ' min (≈₹' + fare + ').'; },
+  ebike:function(km,to,fare){ return 'Ride an e-bike ' + km + ' km to ' + to + ' (≈₹' + fare + ')'; },
+  auto:function(km,to,fare){ return 'Take an auto or cab ' + km + ' km to ' + to + ' (≈₹' + fare + ')'; },
+  cab:function(km,to,fare){ return 'Take a cab about ' + km + ' km to ' + to + ' (≈₹' + fare + ')'; },
+  metro:function(line,dir,n,to){ return 'Board towards ' + dir + '. Ride ' + n + ' ' + (n === 1 ? 'stop' : 'stops') + ' and get off at ' + to + '.'; },
+  metroEnd:function(dir,n){ return 'Board towards ' + dir + ' and ride ' + n + ' stops to the end of the line.'; },
+  changeAt:function(s){ return 'Change at ' + s; },
+  changeTwo:'Change lines here. Scan the second QR code on your ticket at the next gate.',
+  changeSame:'Change platforms here. Your ticket stays the same.',
+  alt:function(mode,min,fare){ return mode + ' ' + min + ' min' + (fare ? ', ≈₹' + fare : ''); }, or:'Other options',
+  notes:{
+    twoQR:'You’ll switch between two metro operators at Civil Court. A single journey ticket has two QR codes, one for each part. A One Pune card works on every line.',
+    late:'Late-night mode: at most stations, feeder buses and many autos stop around 10:30 pm, so the last leg uses an auto or cab. Share your trip with someone you trust.',
+    lastSoon:function(l,t){ return 'The last ' + l + ' Line train leaves around ' + t + '. Don’t miss it.'; },
+    missed:function(l,t,km,fare){ return 'The ' + l + ' Line runs roughly 6 am to ' + t + ', so it’s closed for this trip. A cab is about ' + km + ' km, ≈₹' + fare + '.'; },
+    peak:'Expect crowded trains. This is peak time (demo estimate).',
+    stepFree:'Step-free route: long walks are swapped for an auto, and the stations on the way have lifts. Look for the wheelchair sign at the entry gate.',
+    feederOff:'The feeder bus for this area has stopped for the day, so the plan uses another option.',
+    place_blueridge:'Riders here say the shuttle only stops at the main circle, not inside the township.',
+    place_itpark:'Many Hinjewadi offices are 1 to 3 km from the nearest station, so the first leg matters most here.',
+    place_kharadi:'Kharadi has no metro station yet. A Phase 2 line through Kharadi is planned.',
+    place_airport:'The airport feeder runs from Ramwadi (demo timings).',
+    busOnly:'Bus the whole way: cheapest, but slower in traffic. PMPML buses can be tracked live in Google Maps.',
+    pool:'Shared ride: you split the auto or cab fare with riders going the same way. Women-only pools are available.',
+    share:'Shared autos run on fixed main-road routes and leave when full (informal service, demo timings).'
+  },
+  start:'Start trip', save:'Save', savedOk:'Saved', share:'Share', listen:'Listen', reportHere:'Report a problem',
+  shuttleAsk:'Long way to the station? Ask for a shuttle', shuttleThanks:'Added. Planners can see this demand on the Insights page.', shuttleDone:'Shuttle requested',
+  aiSteps:'How MetroSaathi planned this', aiNote:'In the real app, Gemini chooses these steps and the backend runs them on live data. Here they are simulated.', aiNoteLive:'These are the tool calls Gemini made for this plan; every fact came from the MetroSaathi backend.',
+  back:'Back',
+  liveTitle:'On your trip', stepOf:function(n,m){ return 'Step ' + n + ' of ' + m; }, next:'Next step', prev:'Previous',
+  arrivedT:'You’ve arrived', arrivedQ:'Was this plan right?', yes:'Yes, it worked', no:'Something was off', thanks:'Thanks. This helps improve plans for everyone.',
+  shareLive:'Share live trip', call112:'Call 112', endTrip:'End trip', eta:function(t){ return 'Arriving around ' + t; },
+  trainIn:function(n){ return 'Next train in about ' + n + ' min'; }, liveLate:'Stay on the main road where it’s lit, and share your trip before the last leg.',
+  allSteps:'All steps', reachBy:function(t){ return 'by ' + t; },
+  linesTitle:'Metro lines', linesSub:'Tap a station for trains, facilities and ways to get there.',
+  stationsN:function(n){ return n + ' stations'; }, runBy:'Run by', opMaha:'Maha Metro', opPmrda:'PMRDA (Pune IT City Metro)',
+  interchange:'Interchange', hours:'Train hours', firstLast:function(f,l){ return 'First ' + f + ', last ' + l; },
+  facilities:'At this station', fLift:'Lift', fRamp:'Ramp', fParking:'Parking', fEbike:'E-bike dock', fToilet:'Accessible toilet', fFeeder:'Feeder bus',
+  crowd:'How busy it gets', crowdNow:function(s){ return 'Right now: ' + s; }, quiet:'Quiet', moderate:'Moderate', busy:'Busy',
+  lastMile:'Getting here and away', feederEvery:function(p,n){ return 'Feeder bus to ' + p + ' about every ' + n + ' min'; }, noFeeder:'No feeder bus listed. Walk or take an auto.',
+  planFrom:'Plan from here', planTo:'Plan to here', reportsHere:function(n){ return n + (n === 1 ? ' problem report' : ' problem reports') + ' this week'; },
+  reportTitle:'Report a problem', rIntro:'Seen a problem near a station? Take a photo, say it or type it. MetroSaathi sorts it, writes the complaint and sends it to the right office.',
+  rStation:'Which station?', rIssue:'What’s wrong?', rPhoto:'Add a photo', rVoice:'Say it', rNote:'Describe it in any language (optional)', rSend:'Send report',
+  rNeed:'Pick what’s wrong, or describe it, first.', rReady:'Report sent', rGoes:'Goes to', rPriority:'Priority', rProblem:'Problem', rLang:'Written in',
+  rDraft:'Complaint that was sent', myReports:'My reports', noReports:'Reports you send will show up here.',
+  stSent:'Sent', stForwarded:'Forwarded', stFixed:'Fixed', hotspots:'Problem hotspots this week', hotNote:'Demo data plus your reports',
+  removePhoto:'Remove photo', newReport:'Send another report',
+  issues:{noauto:'No auto or feeder',lift:'Lift or escalator not working',unsafe:'Dark or unsafe path',footpath:'Blocked footpath',crowd:'Overcrowding',ticket:'Ticket or QR problem',refusal:'Auto refused or overcharged',other:'Other problem'},
+  sev:{high:'High',medium:'Medium',low:'Low'}, langName:{en:'English',mr:'Marathi',hi:'Hindi'},
+  reports:function(n){ return n + (n === 1 ? ' report' : ' reports'); },
+  pool:function(km,to,fare,full){ return 'Share an auto or cab with 2 others, ' + km + ' km to ' + to + '. Your share ≈₹' + fare + ' (full fare ₹' + full + ').'; },
+  shareauto:function(to,fare){ return 'Take a shared auto (six-seater) to ' + to + '. Pay ≈₹' + fare + ' per seat.'; },
+  bus:function(km,to,fare){ return 'Take a PMPML city bus about ' + km + ' km to ' + to + ' (≈₹' + fare + '). Check the route number at the stop.'; },
+  optPool:'Shared ride', optBus:'PMPML bus only', qPool:'Share a ride', qFare:'Fair fare check',
+  crowdTitle:'How full is the next train', coachN:function(n){ return 'Coach ' + n; }, lvl:['Seats free','Standing','Packed'],
+  crowdTip:function(n){ return 'Coach ' + n + ' has the most space. Wait at that end of the platform.'; },
+  crowdAsk:'How crowded is your coach?', crowdThanks:'Thanks. Your report helps others pick a less crowded coach.',
+  crowdSource:'Estimated from ticket-gate counts and rider reports (demo).', bestTime:function(t){ return 'Quieter around ' + t + '.'; },
+  poolTitle:'Share a ride', poolSub:'Split an auto or cab with people going the same way from the station.',
+  poolCardT:function(n){ return n + ' riders are heading your way from this station.'; },
+  poolCardB:function(a,b){ return 'Share the ride and pay about ₹' + a + ' instead of ₹' + b + '.'; },
+  findPool:'Find a pool', poolFrom:'Pick-up station', poolTo:'Going to', womenOnly:'Women-only pool', womenHint:'Match only with women riders.',
+  searching:'Looking for riders going your way…', found:'Pool found', you:'You', rider:function(n){ return 'Rider ' + n + ' (verified phone)'; },
+  pickup:function(st,t){ return 'Meet at the auto stand outside ' + st + ', ' + t + '.'; },
+  poolEach:'Your share', poolFull:'Full fare', poolSave:'You save', confirm:'Confirm pool', confirmed:'Pool confirmed',
+  confirmedB:function(st,t){ return 'Meet the others at the auto stand outside ' + st + ' at ' + t + '. Pay the driver your share in cash or by UPI.'; },
+  cancelPool:'Cancel', poolAgain:'Find another pool', seats:function(n){ return n + ' of 3 seats filled'; }, poolDemo:'Matching is simulated in this prototype.',
+  pickDest:'Choose where you’re going first.',
+  fareTitle:'Fair fare check', fareSub:'Know the fair price before you get into an auto or cab.', distance:'Distance', kmLbl:function(k){ return k + ' km'; },
+  dayNight:'Time', day:'Daytime', night:'Midnight to 5 am', meterAuto:'Metered auto', shareSeat:'Shared auto (per seat)', poolShare:'Shared cab (your share)', cabEst:'App cab (estimate)', notRun:'Not usually available',
+  fareTips:['Ask the driver to start the meter before you set off.','Fares are usually higher between midnight and 5 am.','If an auto refuses a short trip or overcharges, report it so the stand can be checked.'],
+  reportRefusal:'Report refusal or overcharging', fareDemo:'Rates are demo estimates, not the official RTO tariff.',
+  standsTitle:'Autos, cabs and shared rides', autoStand:'Auto stand at the main exit',
+  shareAutoTo:function(p){ return 'Shared autos to ' + p + ', ≈₹15–20 per seat, till about 9:30 pm'; }, taxiStand:'Taxi and cab pick-up point', checkFare:'Check a fair fare',
+  govTitle:'Buses and trains', conn:{msrtc:'MSRTC bus stand (state buses to other cities)', pmpmlHub:'PMPML city bus hub', localTrain:'Suburban railway station (local trains)', railway:'Pune Junction railway station (Indian Railways)', airportFeeder:'Airport feeder bus', allLines:'Change between all three metro lines'},
+  busesTab:'PMPML buses', busesSub:'Feeder buses link metro stations to nearby areas. Timings are demo values.',
+  feederRoute:function(a,b,n,u){ return a + ' ↔ ' + b + ': about every ' + n + ' min, until ' + u; },
+  liveBus:'PMPML buses can be tracked live in Google Maps. Tickets: the Apli PMPML app or the conductor.',
+  theme:'Appearance', themeSystem:'Automatic', themeLight:'Light', themeDark:'Dark', themeHint:'Automatic follows your phone or computer setting.', themeSet:function(x){ return x + ' mode on.'; },
+  prefsTitle:'Settings', language:'Language', textSize:'Text size', sizeNormal:'Normal', sizeLarge:'Large',
+  sfDefault:'Use step-free routes by default', places:'Saved places', home:'Home', work:'Work', choose:'Choose a place',
+  contact:'Trusted contact for safe rides', contactHint:'Shared trips are addressed to this person.', contactName:'Name', contactPhone:'Phone',
+  demoClock:'Demo clock', demoClockHint:'Pretend it’s another time to try late-night and peak-hour plans.', useReal:'Use real time',
+  showAI:'Show how plans are made', resetData:'Clear my data', resetDone:'Your saved data was cleared.', prefSaved:'Saved.',
+  micNA:'Voice input isn’t available here. Type instead.', listening:'Listening…', ttsNA:'Read-aloud isn’t available in this browser.',
+  copied:'Copied.', shareTitle:'Share your trip', copy:'Copy', close:'Close', cardTitle:'MetroSaathi trip',
+  shareFor:function(n){ return 'For ' + n + ':'; }, switched:function(l){ return 'Switched to ' + l + '.'; }
+};
+I18N.mr = {
+  navHome:'होम', navPlan:'प्रवास', navLines:'लाईन', navReport:'तक्रार', navInsights:'आढावा',
+  demoNote:'डेमो डेटासह प्रोटोटाइप. वेळा आणि भाडे अधिकृत नाहीत.',
+  hello:'नमस्कार', homeSub:'आज कुठे जायचंय?',
+  searchPh:'प्रवास टाइप करा किंवा बोला, उदा. वाकड ते स्वारगेट', speak:'प्रवास बोलून सांगा', go:'हा प्रवास ठरवा',
+  goHome:'घरी जा', goWork:'कामावर जा', toPlace:function(p){ return p + ' कडे'; },
+  setPlaces:'एका टॅपमध्ये प्रवासासाठी घर आणि ऑफिस जतन करा.', addPlaces:'ठिकाणे जोडा',
+  qPlan:'प्रवास ठरवा', qSpeak:'बोलून सांगा', qReport:'समस्या कळवा', qStepFree:'पायऱ्यांशिवाय प्रवास', qSafe:'सुरक्षित घरी', qLines:'मेट्रो लाईन',
+  nextTrains:'पुढच्या गाड्या', at:function(s){ return s; }, changeSt:'स्थानक बदला', towards:function(s){ return s + ' दिशेने'; },
+  inMin:function(a,b){ return b == null ? a + ' मिनिटांत' : a + ' आणि ' + b + ' मिनिटांत'; }, noTrains:'आज आणखी गाड्या नाहीत', firstAt:function(t){ return 'पहिली गाडी ' + t + ' ला'; },
+  updates:'सूचना', recent:'अलीकडचे प्रवास', saved:'जतन केलेले प्रवास', noRecent:'तुम्ही ठरवलेले प्रवास इथे दिसतील.',
+  upd:['पिंक लाईनवर 23 पैकी 19 स्थानके सुरू आहेत. बाकीची लवकरच अपेक्षित.','सर्व लाईनसाठी एकच QR तिकीट येणार आहे. तोपर्यंत सिव्हिल कोर्टला लाईन बदलणाऱ्या तिकिटावर दोन QR कोड असतात.','काही पर्पल आणि ॲक्वा लाईन स्थानकांवर ई-बाइक उपलब्ध आहेत.'],
+  lateBanner:'उशीर झाला आहे. बहुतेक स्थानकांवर फीडर बस आणि अनेक रिक्षा रात्री 10:30 च्या सुमारास बंद होतात, म्हणून प्लॅनमध्ये सुरक्षित शेवटचा टप्पा दिला जातो.',
+  stepFreeOn:'पायऱ्यांशिवाय प्रवास सुरू. लांब चालणे टाळले जाईल आणि लिफ्ट वापरली जाईल.', stepFreeOff:'पायऱ्यांशिवाय प्रवास बंद.',
+  planTitle:'प्रवास ठरवा', askLabel:'तुमच्या शब्दांत सांगा', orPick:'किंवा ठिकाणे निवडा',
+  from:'कुठून', to:'कुठे', fromPh:'सुरुवातीचे ठिकाण', toPh:'पोहोचायचे ठिकाण', swap:'अदलाबदल',
+  when:'केव्हा', leaveNow:'आत्ता निघा', leaveAt:'या वेळी निघा', arriveBy:'या वेळेपर्यंत पोहोचा',
+  stepFree:'पायऱ्या नसलेला मार्ग', stepFreeHint:'लांब चालणे आणि पायऱ्या टाळतो. व्हीलचेअर, प्रॅम आणि ज्येष्ठांसाठी योग्य.',
+  find:'मार्ग शोधा', needBoth:'कुठून निघताय आणि कुठे जायचंय ते निवडा.',
+  unknown:function(n){ return '“' + n + '” अजून माहीत नाही. जवळचा भाग किंवा स्थानक वापरून पाहा:'; },
+  askOther:function(p){ return p + ' समजले. प्रवासाचे दुसरे ठिकाण कोणते?'; },
+  notFound:'दोन्ही ठिकाणे सापडली नाहीत. यांपैकी एखाद्या भागाचे नाव वापरून पाहा:',
+  same:'या दोन ठिकाणांचे जवळचे स्थानक एकच आहे, त्यामुळे मेट्रोचा उपयोग नाही. चालत जा किंवा रिक्षा घ्या.',
+  examples:['ब्लू रिज वरून कोथरूडला संध्याकाळी 7 च्या आधी','डेक्कन वरून विद्यापीठ, आजीसाठी व्हीलचेअर','स्वारगेट वरून वाकडला रात्री 10 वाजता'],
+  routesTitle:'मार्ग निवडा', editTrip:'प्रवास बदला', optBest:'सुचवलेला', optCheap:'सर्वात स्वस्त', optFast:'सर्वात जलद',
+  total:'एकूण', leave:'निघा', arrive:'पोहोचाल', fare:'अंदाजे भाडे', min:'मि',
+  modes:{walk:'चालत',feeder:'फीडर बस',ebike:'ई-बाइक',auto:'रिक्षा/कॅब',cab:'कॅब',metro:'मेट्रो',pool:'शेअर कॅब',shareauto:'शेअर रिक्षा',bus:'PMPML बस'},
+  lineBadge:function(l){ return l + ' लाईन'; },
+  summary:function(f,t,m,fare,dep,arr,target){ return f + ' ते ' + t + ': सुमारे ' + m + ' मिनिटे, अंदाजे ₹' + fare + '. ' + (target ? target + ' पर्यंत पोहोचण्यासाठी ' + dep + ' ला निघा.' : dep + ' ला निघा, सुमारे ' + arr + ' ला पोहोचाल.'); },
+  sumMissed:function(f,t){ return 'या प्रवासासाठी मेट्रो सुरू नाही. ' + f + ' ते ' + t + ' जाण्याचा सर्वात जलद मार्ग हा आहे.'; },
+  stLabel:function(n){ return n + ' स्थानक'; },
+  walk:function(km,to){ return to + ' पर्यंत ' + km + ' किमी चाला'; },
+  feeder:function(to,freq,fare){ return to + ' पर्यंत PMPML फीडर बस घ्या. ती साधारण दर ' + freq + ' मिनिटांनी येते (≈₹' + fare + ').'; },
+  ebike:function(km,to,fare){ return to + ' पर्यंत ' + km + ' किमी ई-बाइक (≈₹' + fare + ')'; },
+  auto:function(km,to,fare){ return to + ' पर्यंत ' + km + ' किमी रिक्षा किंवा कॅब (≈₹' + fare + ')'; },
+  cab:function(km,to,fare){ return to + ' पर्यंत सुमारे ' + km + ' किमी कॅब (≈₹' + fare + ')'; },
+  metro:function(line,dir,n,to){ return dir + ' दिशेची गाडी पकडा. ' + n + ' स्थानकांनंतर ' + to + ' येथे उतरा.'; },
+  metroEnd:function(dir,n){ return dir + ' दिशेची गाडी पकडा आणि ' + n + ' स्थानकांनंतर शेवटच्या स्थानकावर उतरा.'; },
+  changeAt:function(s){ return s + ' येथे लाईन बदला'; },
+  changeTwo:'इथे लाईन बदला. पुढच्या गेटवर तिकिटावरचा दुसरा QR कोड स्कॅन करा.',
+  changeSame:'इथे प्लॅटफॉर्म बदला. तिकीट तेच राहील.',
+  alt:function(mode,min,fare){ return mode + ' ' + min + ' मि' + (fare ? ', ≈₹' + fare : ''); }, or:'इतर पर्याय',
+  notes:{
+    twoQR:'सिव्हिल कोर्टला तुम्ही दोन वेगवेगळ्या मेट्रो कंपन्यांच्या लाईन बदलाल. एका प्रवासाच्या तिकिटावर दोन QR कोड असतात, प्रत्येक भागासाठी एक. वन पुणे कार्ड सर्व लाईनवर चालते.',
+    late:'रात्रीचा मोड: बहुतेक स्थानकांवर फीडर बस आणि अनेक रिक्षा रात्री 10:30 च्या सुमारास बंद होतात, म्हणून शेवटच्या टप्प्यासाठी रिक्षा/कॅब निवडली आहे. विश्वासू व्यक्तीला तुमचा प्रवास शेअर करा.',
+    lastSoon:function(l,t){ return l + ' लाईनची शेवटची गाडी सुमारे ' + t + ' ला सुटते. चुकवू नका.'; },
+    missed:function(l,t,km,fare){ return l + ' लाईन साधारण सकाळी 6 ते ' + t + ' चालते, त्यामुळे या प्रवासासाठी बंद आहे. कॅब सुमारे ' + km + ' किमी, ≈₹' + fare + '.'; },
+    peak:'गाड्यांमध्ये गर्दी असेल. ही गर्दीची वेळ आहे (डेमो अंदाज).',
+    stepFree:'पायऱ्या नसलेला मार्ग: लांब चालण्याऐवजी रिक्षा निवडली आहे आणि वाटेतल्या स्थानकांवर लिफ्ट आहे. प्रवेशद्वारावर व्हीलचेअरचे चिन्ह पाहा.',
+    feederOff:'या भागाची फीडर बस आजसाठी बंद झाली आहे, म्हणून दुसरा पर्याय दिला आहे.',
+    place_blueridge:'इथल्या रहिवाशांच्या मते शटल फक्त मुख्य चौकात थांबते, टाउनशिपच्या आत नाही.',
+    place_itpark:'हिंजवडीतील अनेक ऑफिसेस जवळच्या स्थानकापासून 1 ते 3 किमी दूर आहेत, त्यामुळे इथे पहिला टप्पा सर्वात महत्त्वाचा आहे.',
+    place_kharadi:'खराडीत अजून मेट्रो स्थानक नाही. खराडीमार्गे दुसऱ्या टप्प्यातील लाईन नियोजित आहे.',
+    place_airport:'विमानतळ फीडर रामवाडीवरून सुटते (डेमो वेळा).',
+    busOnly:'संपूर्ण प्रवास बसने: सर्वात स्वस्त, पण वाहतुकीत हळू. PMPML बस Google Maps वर लाइव्ह पाहता येतात.',
+    pool:'शेअर प्रवास: एकाच दिशेला जाणाऱ्या प्रवाशांसोबत रिक्षा/कॅबचे भाडे वाटून घ्या. फक्त महिलांसाठीचा पूल उपलब्ध आहे.',
+    share:'शेअर रिक्षा ठरलेल्या मुख्य रस्त्यांवरून धावतात आणि भरल्यावर सुटतात (अनौपचारिक सेवा, डेमो वेळा).'
+  },
+  start:'प्रवास सुरू करा', save:'जतन करा', savedOk:'जतन केले', share:'शेअर करा', listen:'ऐका', reportHere:'समस्या कळवा',
+  shuttleAsk:'स्थानक लांब आहे? शटलची मागणी करा', shuttleThanks:'नोंद झाली. नियोजकांना ही मागणी आढावा पानावर दिसते.', shuttleDone:'शटलची मागणी केली',
+  aiSteps:'मेट्रोसाथीने हा प्लॅन कसा केला', aiNote:'खऱ्या ॲपमध्ये Gemini हे टप्पे निवडते आणि बॅकएंड ते खऱ्या डेटावर चालवतो. इथे ते डेमो आहेत.', aiNoteLive:'हा प्लॅन बनवताना Gemini ने केलेले टूल कॉल हे आहेत; प्रत्येक माहिती मेट्रोसाथी बॅकएंडकडून आली.',
+  back:'मागे',
+  liveTitle:'प्रवास सुरू आहे', stepOf:function(n,m){ return m + ' पैकी टप्पा ' + n; }, next:'पुढचा टप्पा', prev:'मागचा',
+  arrivedT:'तुम्ही पोहोचलात', arrivedQ:'हा प्लॅन बरोबर होता का?', yes:'हो, उपयोगी पडला', no:'काहीतरी चुकले', thanks:'धन्यवाद. यामुळे सर्वांचे प्लॅन सुधारतात.',
+  shareLive:'लाइव्ह प्रवास शेअर करा', call112:'112 ला कॉल करा', endTrip:'प्रवास संपवा', eta:function(t){ return 'सुमारे ' + t + ' ला पोहोचाल'; },
+  trainIn:function(n){ return 'पुढची गाडी सुमारे ' + n + ' मिनिटांत'; }, liveLate:'उजेड असलेल्या मुख्य रस्त्यावरच राहा आणि शेवटच्या टप्प्याआधी प्रवास शेअर करा.',
+  allSteps:'सर्व टप्पे', reachBy:function(t){ return t + ' पर्यंत'; },
+  linesTitle:'मेट्रो लाईन', linesSub:'गाड्या, सुविधा आणि तिथे कसे पोहोचायचे हे पाहण्यासाठी स्थानकावर टॅप करा.',
+  stationsN:function(n){ return n + ' स्थानके'; }, runBy:'चालवणारे', opMaha:'महा मेट्रो', opPmrda:'PMRDA (पुणे आयटी सिटी मेट्रो)',
+  interchange:'इंटरचेंज', hours:'गाड्यांच्या वेळा', firstLast:function(f,l){ return 'पहिली ' + f + ', शेवटची ' + l; },
+  facilities:'या स्थानकावर', fLift:'लिफ्ट', fRamp:'रॅम्प', fParking:'पार्किंग', fEbike:'ई-बाइक डॉक', fToilet:'सुलभ स्वच्छतागृह', fFeeder:'फीडर बस',
+  crowd:'किती गर्दी असते', crowdNow:function(s){ return 'आत्ता: ' + s; }, quiet:'कमी', moderate:'मध्यम', busy:'जास्त',
+  lastMile:'इथे येणे आणि पुढे जाणे', feederEvery:function(p,n){ return p + ' साठी फीडर बस साधारण दर ' + n + ' मिनिटांनी'; }, noFeeder:'फीडर बसची नोंद नाही. चालत जा किंवा रिक्षा घ्या.',
+  planFrom:'इथून प्रवास', planTo:'इथे प्रवास', reportsHere:function(n){ return 'या आठवड्यात ' + n + ' तक्रारी'; },
+  reportTitle:'समस्या कळवा', rIntro:'स्थानकाजवळ काही समस्या दिसली? फोटो घ्या, बोला किंवा लिहा. मेट्रोसाथी तिचे वर्गीकरण करते, तक्रार लिहिते आणि योग्य कार्यालयाकडे पाठवते.',
+  rStation:'कोणते स्थानक?', rIssue:'काय समस्या आहे?', rPhoto:'फोटो जोडा', rVoice:'बोलून सांगा', rNote:'कोणत्याही भाषेत लिहा (ऐच्छिक)', rSend:'तक्रार पाठवा',
+  rNeed:'आधी समस्या निवडा किंवा लिहा.', rReady:'तक्रार पाठवली', rGoes:'कोणाकडे', rPriority:'प्राधान्य', rProblem:'समस्या', rLang:'भाषा',
+  rDraft:'पाठवलेली तक्रार', myReports:'माझ्या तक्रारी', noReports:'तुम्ही पाठवलेल्या तक्रारी इथे दिसतील.',
+  stSent:'पाठवली', stForwarded:'पुढे पाठवली', stFixed:'सुटली', hotspots:'या आठवड्यातील समस्या ठिकाणे', hotNote:'डेमो डेटा आणि तुमच्या तक्रारी',
+  removePhoto:'फोटो हटवा', newReport:'आणखी तक्रार पाठवा',
+  issues:{noauto:'रिक्षा/फीडर नाही',lift:'लिफ्ट/एस्केलेटर बंद',unsafe:'अंधारा/असुरक्षित रस्ता',footpath:'पदपथ अडलेला',crowd:'जास्त गर्दी',ticket:'तिकीट/QR समस्या',refusal:'रिक्षाने नकार दिला/जास्त भाडे',other:'इतर समस्या'},
+  sev:{high:'जास्त',medium:'मध्यम',low:'कमी'}, langName:{en:'इंग्रजी',mr:'मराठी',hi:'हिंदी'},
+  reports:function(n){ return n + ' तक्रारी'; },
+  pool:function(km,to,fare,full){ return 'आणखी 2 जणांसोबत रिक्षा/कॅब शेअर करा, ' + to + ' पर्यंत ' + km + ' किमी. तुमचा वाटा ≈₹' + fare + ' (पूर्ण भाडे ₹' + full + ').'; },
+  shareauto:function(to,fare){ return to + ' पर्यंत शेअर रिक्षा (सहा आसनी) घ्या. प्रति सीट ≈₹' + fare + '.'; },
+  bus:function(km,to,fare){ return to + ' पर्यंत सुमारे ' + km + ' किमी PMPML बस घ्या (≈₹' + fare + '). थांब्यावर मार्ग क्रमांक तपासा.'; },
+  optPool:'शेअर प्रवास', optBus:'फक्त PMPML बस', qPool:'राइड शेअर करा', qFare:'योग्य भाडे तपासा',
+  crowdTitle:'पुढची गाडी किती भरलेली आहे', coachN:function(n){ return 'डबा ' + n; }, lvl:['सीट मोकळ्या','उभे राहावे लागेल','खचाखच'],
+  crowdTip:function(n){ return 'डबा ' + n + ' मध्ये सर्वात जास्त जागा आहे. प्लॅटफॉर्मच्या त्या टोकाला थांबा.'; },
+  crowdAsk:'तुमच्या डब्यात किती गर्दी आहे?', crowdThanks:'धन्यवाद. तुमच्या माहितीमुळे इतरांना कमी गर्दीचा डबा निवडता येतो.',
+  crowdSource:'तिकीट गेटवरील नोंदी आणि प्रवाशांच्या माहितीवरून अंदाज (डेमो).', bestTime:function(t){ return 'सुमारे ' + t + ' ला कमी गर्दी.'; },
+  poolTitle:'राइड शेअर करा', poolSub:'स्थानकावरून एकाच दिशेला जाणाऱ्यांसोबत रिक्षा किंवा कॅब शेअर करा.',
+  poolCardT:function(n){ return 'या स्थानकावरून ' + n + ' प्रवासी तुमच्या दिशेला जात आहेत.'; },
+  poolCardB:function(a,b){ return 'राइड शेअर केल्यास ₹' + b + ' ऐवजी सुमारे ₹' + a + ' द्यावे लागतील.'; },
+  findPool:'पूल शोधा', poolFrom:'पिक-अप स्थानक', poolTo:'कुठे जायचे', womenOnly:'फक्त महिलांसाठी पूल', womenHint:'फक्त महिला प्रवाशांसोबत जोडणी.',
+  searching:'तुमच्या दिशेला जाणारे प्रवासी शोधत आहे…', found:'पूल सापडला', you:'तुम्ही', rider:function(n){ return 'प्रवासी ' + n + ' (फोन पडताळलेला)'; },
+  pickup:function(st,t){ return st + ' बाहेरच्या रिक्षा स्टँडवर भेटा, ' + t + '.'; },
+  poolEach:'तुमचा वाटा', poolFull:'पूर्ण भाडे', poolSave:'बचत', confirm:'पूल निश्चित करा', confirmed:'पूल निश्चित',
+  confirmedB:function(st,t){ return st + ' बाहेरच्या रिक्षा स्टँडवर ' + t + ' ला इतरांना भेटा. तुमचा वाटा रोख किंवा UPI ने चालकाला द्या.'; },
+  cancelPool:'रद्द करा', poolAgain:'दुसरा पूल शोधा', seats:function(n){ return '3 पैकी ' + n + ' जागा भरल्या'; }, poolDemo:'या प्रोटोटाइपमध्ये जोडणी डेमो आहे.',
+  pickDest:'आधी कुठे जायचे ते निवडा.',
+  fareTitle:'योग्य भाडे तपासा', fareSub:'रिक्षा किंवा कॅबमध्ये बसण्यापूर्वी योग्य भाडे जाणून घ्या.', distance:'अंतर', kmLbl:function(k){ return k + ' किमी'; },
+  dayNight:'वेळ', day:'दिवसा', night:'मध्यरात्री ते पहाटे 5', meterAuto:'मीटर रिक्षा', shareSeat:'शेअर रिक्षा (प्रति सीट)', poolShare:'शेअर कॅब (तुमचा वाटा)', cabEst:'ॲप कॅब (अंदाज)', notRun:'सहसा उपलब्ध नाही',
+  fareTips:['निघण्यापूर्वी चालकाला मीटर सुरू करायला सांगा.','मध्यरात्री ते पहाटे 5 दरम्यान भाडे सहसा जास्त असते.','रिक्षाने जवळचे भाडे नाकारले किंवा जास्त पैसे मागितले तर तक्रार करा, म्हणजे स्टँड तपासता येईल.'],
+  reportRefusal:'नकार किंवा जास्त भाड्याची तक्रार करा', fareDemo:'दर डेमो अंदाज आहेत, अधिकृत RTO दर नाहीत.',
+  standsTitle:'रिक्षा, कॅब आणि शेअर प्रवास', autoStand:'मुख्य प्रवेशद्वाराजवळ रिक्षा स्टँड',
+  shareAutoTo:function(p){ return p + ' साठी शेअर रिक्षा, प्रति सीट ≈₹15–20, रात्री सुमारे 9:30 पर्यंत'; }, taxiStand:'टॅक्सी आणि कॅब पिक-अप ठिकाण', checkFare:'योग्य भाडे तपासा',
+  govTitle:'बस आणि रेल्वे', conn:{msrtc:'MSRTC बस स्थानक (इतर शहरांसाठी एसटी)', pmpmlHub:'PMPML शहर बस केंद्र', localTrain:'उपनगरीय रेल्वे स्थानक (लोकल)', railway:'पुणे जंक्शन रेल्वे स्थानक (भारतीय रेल्वे)', airportFeeder:'विमानतळ फीडर बस', allLines:'तीनही मेट्रो लाईनमध्ये बदल'},
+  busesTab:'PMPML बस', busesSub:'फीडर बस मेट्रो स्थानकांना जवळच्या भागांशी जोडतात. वेळा डेमो आहेत.',
+  feederRoute:function(a,b,n,u){ return a + ' ↔ ' + b + ': साधारण दर ' + n + ' मिनिटांनी, ' + u + ' पर्यंत'; },
+  liveBus:'PMPML बस Google Maps वर लाइव्ह दिसतात. तिकीट: आपली PMPML ॲप किंवा कंडक्टर.',
+  theme:'रंगसंगती', themeSystem:'आपोआप', themeLight:'लाइट', themeDark:'डार्क', themeHint:'आपोआप निवडल्यास तुमच्या फोन किंवा कॉम्प्युटरच्या सेटिंगनुसार रंग बदलतात.', themeSet:function(x){ return x + ' मोड सुरू.'; },
+  prefsTitle:'सेटिंग्ज', language:'भाषा', textSize:'अक्षरांचा आकार', sizeNormal:'नेहमीचा', sizeLarge:'मोठा',
+  sfDefault:'नेहमी पायऱ्या नसलेला मार्ग वापरा', places:'जतन केलेली ठिकाणे', home:'घर', work:'ऑफिस', choose:'ठिकाण निवडा',
+  contact:'सुरक्षित प्रवासासाठी विश्वासू व्यक्ती', contactHint:'शेअर केलेला प्रवास या व्यक्तीसाठी असेल.', contactName:'नाव', contactPhone:'फोन',
+  demoClock:'डेमो घड्याळ', demoClockHint:'रात्रीचे आणि गर्दीच्या वेळचे प्लॅन पाहण्यासाठी वेगळी वेळ निवडा.', useReal:'खरी वेळ वापरा',
+  showAI:'प्लॅन कसा बनतो ते दाखवा', resetData:'माझा डेटा हटवा', resetDone:'तुमचा जतन केलेला डेटा हटवला.', prefSaved:'जतन झाले.',
+  micNA:'इथे आवाज इनपुट उपलब्ध नाही. टाइप करा.', listening:'ऐकत आहे…', ttsNA:'या ब्राउझरमध्ये मोठ्याने वाचण्याची सोय नाही.',
+  copied:'कॉपी झाले.', shareTitle:'प्रवास शेअर करा', copy:'कॉपी करा', close:'बंद करा', cardTitle:'मेट्रोसाथी प्रवास',
+  shareFor:function(n){ return n + ' साठी:'; }, switched:function(l){ return l + ' भाषा निवडली.'; }
+};
+I18N.hi = {
+  navHome:'होम', navPlan:'यात्रा', navLines:'लाइनें', navReport:'शिकायत', navInsights:'जानकारी',
+  demoNote:'डेमो डेटा वाला प्रोटोटाइप। समय और किराया आधिकारिक नहीं हैं।',
+  hello:'नमस्ते', homeSub:'आज कहाँ जाना है?',
+  searchPh:'यात्रा लिखें या बोलें, जैसे वाकड से स्वारगेट', speak:'अपनी यात्रा बोलें', go:'यह यात्रा प्लान करें',
+  goHome:'घर जाएं', goWork:'काम पर जाएं', toPlace:function(p){ return p + ' की ओर'; },
+  setPlaces:'एक टैप में यात्रा के लिए घर और ऑफ़िस सेव करें।', addPlaces:'जगहें जोड़ें',
+  qPlan:'यात्रा प्लान करें', qSpeak:'बोलकर बताएं', qReport:'समस्या बताएं', qStepFree:'बिना सीढ़ी यात्रा', qSafe:'सुरक्षित घर', qLines:'मेट्रो लाइनें',
+  nextTrains:'अगली ट्रेनें', at:function(s){ return s; }, changeSt:'स्टेशन बदलें', towards:function(s){ return s + ' की ओर'; },
+  inMin:function(a,b){ return b == null ? a + ' मिनट में' : a + ' और ' + b + ' मिनट में'; }, noTrains:'आज और ट्रेनें नहीं', firstAt:function(t){ return 'पहली ट्रेन ' + t + ' पर'; },
+  updates:'सूचनाएं', recent:'हाल की यात्राएं', saved:'सेव की गई यात्राएं', noRecent:'आपकी प्लान की गई यात्राएं यहाँ दिखेंगी।',
+  upd:['पिंक लाइन के 23 में से 19 स्टेशन खुले हैं। बाकी जल्द खुलने की उम्मीद है।','सभी लाइनों के लिए एक ही QR टिकट आने वाला है। तब तक सिविल कोर्ट पर लाइन बदलने वाले टिकट में दो QR कोड होते हैं।','कुछ पर्पल और एक्वा लाइन स्टेशनों पर ई-बाइक उपलब्ध हैं।'],
+  lateBanner:'देर हो चुकी है। ज़्यादातर स्टेशनों पर फीडर बसें और कई ऑटो रात करीब 10:30 बजे बंद हो जाते हैं, इसलिए प्लान में सुरक्षित आखिरी हिस्सा दिया जाता है।',
+  stepFreeOn:'बिना सीढ़ी यात्रा चालू। लंबी पैदल दूरी से बचा जाएगा और लिफ्ट ली जाएगी।', stepFreeOff:'बिना सीढ़ी यात्रा बंद।',
+  planTitle:'यात्रा प्लान करें', askLabel:'अपने शब्दों में बताएं', orPick:'या जगहें चुनें',
+  from:'कहाँ से', to:'कहाँ तक', fromPh:'शुरुआत की जगह', toPh:'मंज़िल', swap:'अदला-बदली',
+  when:'कब', leaveNow:'अभी निकलें', leaveAt:'इस समय निकलें', arriveBy:'इस समय तक पहुँचें',
+  stepFree:'बिना सीढ़ी वाला रास्ता', stepFreeHint:'लंबी पैदल दूरी और सीढ़ियों से बचाता है। व्हीलचेयर, प्रैम और बुज़ुर्गों के लिए अच्छा।',
+  find:'रास्ते खोजें', needBoth:'चुनें कि आप कहाँ से निकल रहे हैं और कहाँ जाना है।',
+  unknown:function(n){ return '“' + n + '” अभी पता नहीं है। पास का इलाका या स्टेशन आज़माएं:'; },
+  askOther:function(p){ return p + ' मिल गया। यात्रा की दूसरी जगह कौन सी है?'; },
+  notFound:'दोनों जगहें नहीं मिलीं। इनमें से किसी इलाके का नाम आज़माएं:',
+  same:'इन दोनों जगहों का नज़दीकी स्टेशन एक ही है, इसलिए मेट्रो काम नहीं आएगी। पैदल चलें या ऑटो लें।',
+  examples:['खराडी से यूनिवर्सिटी सुबह 9 बजे','पिंपरी से स्वारगेट शाम 6 बजे','एयरपोर्ट से हिंजवडी फेज 3'],
+  routesTitle:'रास्ता चुनें', editTrip:'यात्रा बदलें', optBest:'सुझाया गया', optCheap:'सबसे सस्ता', optFast:'सबसे तेज़',
+  total:'कुल', leave:'निकलें', arrive:'पहुँचेंगे', fare:'अनुमानित किराया', min:'मिनट',
+  modes:{walk:'पैदल',feeder:'फीडर बस',ebike:'ई-बाइक',auto:'ऑटो/कैब',cab:'कैब',metro:'मेट्रो',pool:'शेयर कैब',shareauto:'शेयर ऑटो',bus:'PMPML बस'},
+  lineBadge:function(l){ return l + ' लाइन'; },
+  summary:function(f,t,m,fare,dep,arr,target){ return f + ' से ' + t + ': लगभग ' + m + ' मिनट, अनुमानित ₹' + fare + '। ' + (target ? target + ' तक पहुँचने के लिए ' + dep + ' तक निकलें।' : dep + ' पर निकलें, लगभग ' + arr + ' तक पहुँचेंगे।'); },
+  sumMissed:function(f,t){ return 'इस यात्रा के लिए मेट्रो नहीं चल रही। ' + f + ' से ' + t + ' जाने का सबसे तेज़ रास्ता यह है।'; },
+  stLabel:function(n){ return n + ' स्टेशन'; },
+  walk:function(km,to){ return to + ' तक ' + km + ' किमी पैदल चलें'; },
+  feeder:function(to,freq,fare){ return to + ' तक PMPML फीडर बस लें। यह लगभग हर ' + freq + ' मिनट में आती है (≈₹' + fare + ')।'; },
+  ebike:function(km,to,fare){ return to + ' तक ' + km + ' किमी ई-बाइक (≈₹' + fare + ')'; },
+  auto:function(km,to,fare){ return to + ' तक ' + km + ' किमी ऑटो या कैब (≈₹' + fare + ')'; },
+  cab:function(km,to,fare){ return to + ' तक लगभग ' + km + ' किमी कैब (≈₹' + fare + ')'; },
+  metro:function(line,dir,n,to){ return dir + ' की ओर जाने वाली ट्रेन लें। ' + n + ' स्टेशन बाद ' + to + ' पर उतरें।'; },
+  metroEnd:function(dir,n){ return dir + ' की ओर जाने वाली ट्रेन लें और ' + n + ' स्टेशन बाद आखिरी स्टेशन पर उतरें।'; },
+  changeAt:function(s){ return s + ' पर लाइन बदलें'; },
+  changeTwo:'यहाँ लाइन बदलें। अगले गेट पर टिकट का दूसरा QR कोड स्कैन करें।',
+  changeSame:'यहाँ प्लेटफ़ॉर्म बदलें। टिकट वही रहेगा।',
+  alt:function(mode,min,fare){ return mode + ' ' + min + ' मिनट' + (fare ? ', ≈₹' + fare : ''); }, or:'अन्य विकल्प',
+  notes:{
+    twoQR:'सिविल कोर्ट पर आप दो अलग मेट्रो ऑपरेटरों की लाइन बदलेंगे। एक यात्रा टिकट में दो QR कोड होते हैं, हर हिस्से के लिए एक। वन पुणे कार्ड सभी लाइनों पर चलता है।',
+    late:'रात मोड: ज़्यादातर स्टेशनों पर फीडर बसें और कई ऑटो रात करीब 10:30 बजे बंद हो जाते हैं, इसलिए आखिरी हिस्से के लिए ऑटो/कैब चुनी गई है। किसी भरोसेमंद व्यक्ति को अपनी यात्रा शेयर करें।',
+    lastSoon:function(l,t){ return l + ' लाइन की आखिरी ट्रेन लगभग ' + t + ' पर निकलती है। छूट न जाए।'; },
+    missed:function(l,t,km,fare){ return l + ' लाइन लगभग सुबह 6 से ' + t + ' तक चलती है, इसलिए इस यात्रा के लिए बंद है। कैब लगभग ' + km + ' किमी, ≈₹' + fare + '।'; },
+    peak:'ट्रेनों में भीड़ मिलेगी। यह पीक समय है (डेमो अनुमान)।',
+    stepFree:'बिना सीढ़ी वाला रास्ता: लंबी पैदल दूरी की जगह ऑटो चुना गया है, और रास्ते के स्टेशनों पर लिफ्ट है। प्रवेश गेट पर व्हीलचेयर का निशान देखें।',
+    feederOff:'इस इलाके की फीडर बस आज के लिए बंद हो चुकी है, इसलिए दूसरा विकल्प दिया गया है।',
+    place_blueridge:'यहाँ के निवासियों के अनुसार शटल सिर्फ़ मुख्य चौक पर रुकती है, टाउनशिप के अंदर नहीं।',
+    place_itpark:'हिंजवडी के कई ऑफ़िस नज़दीकी स्टेशन से 1 से 3 किमी दूर हैं, इसलिए यहाँ पहला हिस्सा सबसे अहम है।',
+    place_kharadi:'खराडी में अभी कोई मेट्रो स्टेशन नहीं है। खराडी से होकर दूसरे चरण की लाइन प्रस्तावित है।',
+    place_airport:'एयरपोर्ट फीडर रामवाडी से चलती है (डेमो समय)।',
+    busOnly:'पूरा सफ़र बस से: सबसे सस्ता, पर ट्रैफ़िक में धीमा। PMPML बसें Google Maps पर लाइव दिखती हैं।',
+    pool:'शेयर सफ़र: एक ही दिशा में जाने वालों के साथ ऑटो/कैब का किराया बाँटें। सिर्फ़ महिलाओं वाला पूल भी है।',
+    share:'शेयर ऑटो तय मुख्य सड़कों पर चलते हैं और भरने पर निकलते हैं (अनौपचारिक सेवा, डेमो समय)।'
+  },
+  start:'यात्रा शुरू करें', save:'सेव करें', savedOk:'सेव हुआ', share:'शेयर करें', listen:'सुनें', reportHere:'समस्या बताएं',
+  shuttleAsk:'स्टेशन दूर है? शटल की मांग करें', shuttleThanks:'जोड़ दिया गया। योजनाकार यह मांग जानकारी पेज पर देख सकते हैं।', shuttleDone:'शटल की मांग की गई',
+  aiSteps:'मेट्रोसाथी ने यह प्लान कैसे बनाया', aiNote:'असली ऐप में Gemini ये कदम चुनता है और बैकएंड इन्हें असली डेटा पर चलाता है। यहाँ ये डेमो हैं।', aiNoteLive:'यह प्लान बनाते समय Gemini ने ये टूल कॉल किए; हर जानकारी मेट्रोसाथी बैकएंड से आई।',
+  back:'वापस',
+  liveTitle:'यात्रा जारी है', stepOf:function(n,m){ return m + ' में से कदम ' + n; }, next:'अगला कदम', prev:'पिछला',
+  arrivedT:'आप पहुँच गए', arrivedQ:'क्या यह प्लान सही था?', yes:'हाँ, काम आया', no:'कुछ गड़बड़ थी', thanks:'धन्यवाद। इससे सबके प्लान बेहतर होते हैं।',
+  shareLive:'लाइव यात्रा शेयर करें', call112:'112 पर कॉल करें', endTrip:'यात्रा खत्म करें', eta:function(t){ return 'लगभग ' + t + ' तक पहुँचेंगे'; },
+  trainIn:function(n){ return 'अगली ट्रेन लगभग ' + n + ' मिनट में'; }, liveLate:'रोशनी वाली मुख्य सड़क पर ही रहें और आखिरी हिस्से से पहले अपनी यात्रा शेयर करें।',
+  allSteps:'सभी कदम', reachBy:function(t){ return t + ' तक'; },
+  linesTitle:'मेट्रो लाइनें', linesSub:'ट्रेनें, सुविधाएं और वहाँ पहुँचने के तरीके देखने के लिए स्टेशन पर टैप करें।',
+  stationsN:function(n){ return n + ' स्टेशन'; }, runBy:'चलाने वाले', opMaha:'महा मेट्रो', opPmrda:'PMRDA (पुणे आईटी सिटी मेट्रो)',
+  interchange:'इंटरचेंज', hours:'ट्रेन का समय', firstLast:function(f,l){ return 'पहली ' + f + ', आखिरी ' + l; },
+  facilities:'इस स्टेशन पर', fLift:'लिफ्ट', fRamp:'रैंप', fParking:'पार्किंग', fEbike:'ई-बाइक डॉक', fToilet:'सुलभ शौचालय', fFeeder:'फीडर बस',
+  crowd:'कितनी भीड़ होती है', crowdNow:function(s){ return 'अभी: ' + s; }, quiet:'कम', moderate:'मध्यम', busy:'ज़्यादा',
+  lastMile:'यहाँ आना और आगे जाना', feederEvery:function(p,n){ return p + ' के लिए फीडर बस लगभग हर ' + n + ' मिनट'; }, noFeeder:'कोई फीडर बस दर्ज नहीं। पैदल चलें या ऑटो लें।',
+  planFrom:'यहाँ से यात्रा', planTo:'यहाँ तक यात्रा', reportsHere:function(n){ return 'इस हफ़्ते ' + n + ' शिकायतें'; },
+  reportTitle:'समस्या बताएं', rIntro:'स्टेशन के पास कोई समस्या दिखी? फ़ोटो लें, बोलें या लिखें। मेट्रोसाथी उसे छाँटता है, शिकायत लिखता है और सही दफ़्तर को भेजता है।',
+  rStation:'कौन सा स्टेशन?', rIssue:'क्या समस्या है?', rPhoto:'फ़ोटो जोड़ें', rVoice:'बोलकर बताएं', rNote:'किसी भी भाषा में लिखें (वैकल्पिक)', rSend:'शिकायत भेजें',
+  rNeed:'पहले समस्या चुनें या लिखें।', rReady:'शिकायत भेज दी गई', rGoes:'किसे', rPriority:'प्राथमिकता', rProblem:'समस्या', rLang:'भाषा',
+  rDraft:'भेजी गई शिकायत', myReports:'मेरी शिकायतें', noReports:'आपकी भेजी शिकायतें यहाँ दिखेंगी।',
+  stSent:'भेजी गई', stForwarded:'आगे भेजी गई', stFixed:'ठीक हुई', hotspots:'इस हफ़्ते की समस्या वाली जगहें', hotNote:'डेमो डेटा और आपकी शिकायतें',
+  removePhoto:'फ़ोटो हटाएं', newReport:'एक और शिकायत भेजें',
+  issues:{noauto:'ऑटो/फीडर नहीं',lift:'लिफ्ट/एस्केलेटर बंद',unsafe:'अंधेरा/असुरक्षित रास्ता',footpath:'फुटपाथ पर रुकावट',crowd:'ज़्यादा भीड़',ticket:'टिकट/QR समस्या',refusal:'ऑटो ने मना किया/ज़्यादा किराया',other:'अन्य समस्या'},
+  sev:{high:'ज़्यादा',medium:'मध्यम',low:'कम'}, langName:{en:'अंग्रेज़ी',mr:'मराठी',hi:'हिंदी'},
+  reports:function(n){ return n + ' शिकायतें'; },
+  pool:function(km,to,fare,full){ return '2 और लोगों के साथ ऑटो/कैब शेयर करें, ' + to + ' तक ' + km + ' किमी। आपका हिस्सा ≈₹' + fare + ' (पूरा किराया ₹' + full + ')।'; },
+  shareauto:function(to,fare){ return to + ' तक शेयर ऑटो (छह सीटर) लें। प्रति सीट ≈₹' + fare + '।'; },
+  bus:function(km,to,fare){ return to + ' तक लगभग ' + km + ' किमी PMPML बस लें (≈₹' + fare + ')। स्टॉप पर रूट नंबर देख लें।'; },
+  optPool:'शेयर सफ़र', optBus:'सिर्फ़ PMPML बस', qPool:'सफ़र शेयर करें', qFare:'सही किराया जाँचें',
+  crowdTitle:'अगली ट्रेन कितनी भरी है', coachN:function(n){ return 'डिब्बा ' + n; }, lvl:['सीटें खाली','खड़े रहना होगा','खचाखच'],
+  crowdTip:function(n){ return 'डिब्बा ' + n + ' में सबसे ज़्यादा जगह है। प्लेटफ़ॉर्म के उस छोर पर खड़े हों।'; },
+  crowdAsk:'आपके डिब्बे में कितनी भीड़ है?', crowdThanks:'धन्यवाद। आपकी जानकारी से दूसरे कम भीड़ वाला डिब्बा चुन पाते हैं।',
+  crowdSource:'टिकट गेट की गिनती और यात्रियों की जानकारी से अनुमान (डेमो)।', bestTime:function(t){ return 'लगभग ' + t + ' पर कम भीड़।'; },
+  poolTitle:'सफ़र शेयर करें', poolSub:'स्टेशन से एक ही दिशा में जाने वालों के साथ ऑटो या कैब शेयर करें।',
+  poolCardT:function(n){ return 'इस स्टेशन से ' + n + ' यात्री आपकी दिशा में जा रहे हैं।'; },
+  poolCardB:function(a,b){ return 'सफ़र शेयर करें और ₹' + b + ' की जगह लगभग ₹' + a + ' दें।'; },
+  findPool:'पूल खोजें', poolFrom:'पिक-अप स्टेशन', poolTo:'कहाँ जाना है', womenOnly:'सिर्फ़ महिलाओं का पूल', womenHint:'सिर्फ़ महिला यात्रियों के साथ मिलान।',
+  searching:'आपकी दिशा में जाने वाले यात्री खोज रहे हैं…', found:'पूल मिल गया', you:'आप', rider:function(n){ return 'यात्री ' + n + ' (फ़ोन सत्यापित)'; },
+  pickup:function(st,t){ return st + ' के बाहर ऑटो स्टैंड पर मिलें, ' + t + '।'; },
+  poolEach:'आपका हिस्सा', poolFull:'पूरा किराया', poolSave:'बचत', confirm:'पूल पक्का करें', confirmed:'पूल पक्का',
+  confirmedB:function(st,t){ return st + ' के बाहर ऑटो स्टैंड पर ' + t + ' पर बाकी लोगों से मिलें। अपना हिस्सा नकद या UPI से ड्राइवर को दें।'; },
+  cancelPool:'रद्द करें', poolAgain:'दूसरा पूल खोजें', seats:function(n){ return '3 में से ' + n + ' सीटें भरीं'; }, poolDemo:'इस प्रोटोटाइप में मिलान डेमो है।',
+  pickDest:'पहले चुनें कि कहाँ जाना है।',
+  fareTitle:'सही किराया जाँचें', fareSub:'ऑटो या कैब में बैठने से पहले सही किराया जानें।', distance:'दूरी', kmLbl:function(k){ return k + ' किमी'; },
+  dayNight:'समय', day:'दिन में', night:'आधी रात से सुबह 5', meterAuto:'मीटर ऑटो', shareSeat:'शेयर ऑटो (प्रति सीट)', poolShare:'शेयर कैब (आपका हिस्सा)', cabEst:'ऐप कैब (अनुमान)', notRun:'आमतौर पर उपलब्ध नहीं',
+  fareTips:['चलने से पहले ड्राइवर से मीटर चालू करने को कहें।','आधी रात से सुबह 5 बजे तक किराया आमतौर पर ज़्यादा होता है।','अगर ऑटो पास जाने से मना करे या ज़्यादा पैसे माँगे तो शिकायत करें, ताकि स्टैंड की जाँच हो सके।'],
+  reportRefusal:'मना करने या ज़्यादा किराए की शिकायत करें', fareDemo:'दरें डेमो अनुमान हैं, आधिकारिक RTO दरें नहीं।',
+  standsTitle:'ऑटो, कैब और शेयर सफ़र', autoStand:'मुख्य गेट के पास ऑटो स्टैंड',
+  shareAutoTo:function(p){ return p + ' के लिए शेयर ऑटो, प्रति सीट ≈₹15–20, रात करीब 9:30 तक'; }, taxiStand:'टैक्सी और कैब पिक-अप जगह', checkFare:'सही किराया जाँचें',
+  govTitle:'बस और ट्रेन', conn:{msrtc:'MSRTC बस अड्डा (दूसरे शहरों के लिए राज्य बसें)', pmpmlHub:'PMPML शहर बस केंद्र', localTrain:'उपनगरीय रेलवे स्टेशन (लोकल ट्रेन)', railway:'पुणे जंक्शन रेलवे स्टेशन (भारतीय रेल)', airportFeeder:'एयरपोर्ट फीडर बस', allLines:'तीनों मेट्रो लाइनों के बीच बदलाव'},
+  busesTab:'PMPML बसें', busesSub:'फीडर बसें मेट्रो स्टेशनों को पास के इलाकों से जोड़ती हैं। समय डेमो हैं।',
+  feederRoute:function(a,b,n,u){ return a + ' ↔ ' + b + ': लगभग हर ' + n + ' मिनट, ' + u + ' तक'; },
+  liveBus:'PMPML बसें Google Maps पर लाइव दिखती हैं। टिकट: आपली PMPML ऐप या कंडक्टर।',
+  theme:'रंग-रूप', themeSystem:'अपने-आप', themeLight:'लाइट', themeDark:'डार्क', themeHint:'अपने-आप चुनने पर रंग आपके फ़ोन या कंप्यूटर की सेटिंग के अनुसार बदलते हैं।', themeSet:function(x){ return x + ' मोड चालू।'; },
+  prefsTitle:'सेटिंग्स', language:'भाषा', textSize:'अक्षरों का आकार', sizeNormal:'सामान्य', sizeLarge:'बड़ा',
+  sfDefault:'हमेशा बिना सीढ़ी वाला रास्ता लें', places:'सेव की गई जगहें', home:'घर', work:'ऑफ़िस', choose:'जगह चुनें',
+  contact:'सुरक्षित यात्रा के लिए भरोसेमंद व्यक्ति', contactHint:'शेयर की गई यात्रा इस व्यक्ति के लिए होगी।', contactName:'नाम', contactPhone:'फ़ोन',
+  demoClock:'डेमो घड़ी', demoClockHint:'रात और भीड़ वाले समय के प्लान देखने के लिए दूसरा समय चुनें।', useReal:'असली समय लें',
+  showAI:'प्लान कैसे बनता है दिखाएं', resetData:'मेरा डेटा हटाएं', resetDone:'आपका सेव किया डेटा हटा दिया गया।', prefSaved:'सेव हो गया।',
+  micNA:'यहाँ आवाज़ इनपुट उपलब्ध नहीं है। टाइप करें।', listening:'सुन रहा हूँ…', ttsNA:'इस ब्राउज़र में पढ़कर सुनाने की सुविधा नहीं है।',
+  copied:'कॉपी हो गया।', shareTitle:'यात्रा शेयर करें', copy:'कॉपी करें', close:'बंद करें', cardTitle:'मेट्रोसाथी यात्रा',
+  shareFor:function(n){ return n + ' के लिए:'; }, switched:function(l){ return l + ' चुनी गई।'; }
+};
+/* ================= Storage (per viewer, optional) ================= */
+function load(k, d){ try{ var v = localStorage.getItem('ms:' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function store(k, v){ try{ localStorage.setItem('ms:' + k, JSON.stringify(v)); }catch(e){} }
+var prefs = load('prefs', {lang:'en', size:'normal', sf:false, home:null, work:null, contactName:'', contactPhone:'', clock:null, showAI:true, theme:'system'});
+var recent = load('recent', []);
+var savedTrips = load('saved', []);
+var myReports = load('reports', []);
+var shuttleVotes = load('shuttle', []);
+var metrics = load('metrics', {trips:0, en:0, mr:0, hi:0, late:0, sf:0, yes:0, no:0, reports:0, pool:0, saved:0, crowd:0});
+function nowMin(){ if(prefs.clock) return toMin(prefs.clock); var d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+
+/* ================= Understanding a message ================= */
+function detectLang(text){
+  if(!/[\u0900-\u097F]/.test(text)) return 'en';
+  var mr = (text.match(/(आहे|मला|वरून|जायचे|जायचंय|कसे|कसं|पर्यंत|च्या|साठी|आजी|आजोबा|सकाळी|रात्री|संध्याकाळी|वाजता|ला\s|ला$|ते\s)/g) || []).length;
+  var hi = (text.match(/(है|मुझे|से\s|जाना|कैसे|तक|के\s|की\s|हमें|पहुँच|पहुंच|बजे|रात\s|सुबह|शाम|चाहिए)/g) || []).length;
+  return hi > mr ? 'hi' : 'mr';
+}
+function findPlaces(text){
+  var t = norm(text), taken = [];
+  ALIASES.forEach(function(x){
+    var a = x.a, from = 0, idx;
+    while((idx = t.indexOf(a, from)) >= 0){
+      var end = idx + a.length; from = idx + 1;
+      if(/[a-z]/.test(a.charAt(0))){
+        var b = t.charAt(idx-1), c = t.charAt(end);
+        if((b && /[a-z0-9]/.test(b)) || (c && /[a-z0-9]/.test(c))) continue;
+      }
+      if(taken.some(function(s){ return idx < s.end && end > s.start; })) continue;
+      taken.push({p:x.p, start:idx, end:end});
+      break;
+    }
+  });
+  taken.sort(function(x,y){ return x.start - y.start; });
+  var out = [];
+  taken.forEach(function(s){
+    var last = out[out.length-1];
+    if(last && (last.p === s.p || /^[\s,.\-]*$/.test(t.slice(last.end, s.start)))){ last.end = s.end; return; }
+    out.push({p:s.p, start:s.start, end:s.end});
+  });
+  var resid = t;
+  out.forEach(function(s){ resid = resid.slice(0,s.start) + new Array(s.end - s.start + 1).join(' ') + resid.slice(s.end); });
+  return {places: out.map(function(s){ return s.p; }), resid: resid};
+}
+function parseTime(r){
+  var h, m = 0, hit = false;
+  var a = r.match(/(\d{1,2})[:.](\d{2})/);
+  if(a){ h = +a[1]; m = +a[2]; hit = true; }
+  else {
+    var b = r.match(/(\d{1,2})\s*(am|pm|a\.m|p\.m|वाजता|वाजे|बजे|baje|च्या|o'?clock)/);
+    if(b){ h = +b[1]; hit = true; }
+  }
+  if(!hit || h > 23 || m > 59) return null;
+  var pm = /\bpm\b|p\.m|night|tonight|evening|रात्री|रात|संध्याकाळ|सायंकाळ|शाम/.test(r);
+  var am = /\bam\b|a\.m|morning|सकाळ|सुबह/.test(r);
+  if(pm && h < 12) h += 12; else if(am && h === 12) h = 0; else if(!pm && !am && h >= 1 && h <= 6) h += 12;
+  var by = /(before|by\s|reach|आधी|पूर्वी|पहले|तक पहुँच|तक पहुंच)/.test(r);
+  return {t: h*60 + m, by: by};
+}
+var SF_RE = /(wheelchair|elderly|senior|lift|stroller|pram|step.?free|व्हीलचेअर|व्हीलचेयर|ज्येष्ठ|आजी|आजोबा|बुजुर्ग|बुज़ुर्ग|वृद्ध|दादी|नानी)/i;
+
+/* ================= Trip engine (stands in for Gemini's tools) ================= */
+function isPeak(tm){ return (tm >= 480 && tm < 660) || (tm >= 1050 && tm < 1200); }
+function isNight(tm){ return tm < 300; }
+function autoFare(km, tm){ var base = km <= 1.5 ? 26 : 26 + (km - 1.5) * 17; return Math.round(base * (isNight(mod(tm)) ? 1.25 : 1)); }
+function poolEach(full){ return Math.max(12, Math.round(full * 1.1 / 3)); }
+function headway(line, tm){ return line === 'pink' ? (isPeak(tm) ? 6 : 12) : (isPeak(tm) ? 7 : 10); }
+function fareMaha(n){ return n <= 0 ? 0 : n <= 2 ? 10 : n <= 6 ? 20 : n <= 10 ? 25 : n <= 15 ? 30 : 35; }
+function farePink(n){ return n <= 0 ? 0 : n <= 2 ? 15 : n <= 5 ? 25 : n <= 8 ? 30 : 40; }
+function seg(line, a, b){ var s = LINES[line].st, i = s.indexOf(a), j = s.indexOf(b); return {line:line, from:a, to:b, stops:Math.abs(j-i), dir: j > i ? s[s.length-1] : s[0]}; }
+function metroRoute(a, b){
+  if(a === b) return [];
+  var common = LINE_KEYS.filter(function(k){ return LINES[k].st.indexOf(a) >= 0 && LINES[k].st.indexOf(b) >= 0; })[0];
+  if(common) return [seg(common, a, b)];
+  return [seg(lineOf(a)[0], a, 'civilcourt'), seg(lineOf(b)[0], 'civilcourt', b)];
+}
+function lastMile(place, t, sf, policy){
+  var km = place.km, tm = mod(t), late = tm >= 1350 || tm < 330;
+  var opts = [], walk = {mode:'walk', min:Math.max(2, Math.round(km/4.5*60)), fare:0}, feeder = null, ebike = null, pool = null, share = null;
+  opts.push(walk);
+  var running = false;
+  if(place.feeder){
+    running = tm >= 390 && tm <= (place.feederUntil || 1350);
+    if(running){ feeder = {mode:'feeder', min:Math.round(place.feeder/2 + km/15*60) + 1, fare: km < 3 ? 10 : 15, freq:place.feeder}; opts.push(feeder); }
+  }
+  if(place.ebike && !late){ var em = Math.round(km/12*60) + 3; ebike = {mode:'ebike', min:em, fare:Math.round(1.5*em)}; opts.push(ebike); }
+  if(SHARE_AUTO[place.station] && km > 0.8 && tm >= 420 && tm <= 1290){ share = {mode:'shareauto', min:Math.round(km/14*60) + 6, fare: km <= 2 ? 15 : 20}; opts.push(share); }
+  var auto = {mode:'auto', min:Math.round(km/18*60) + (late ? 8 : 4), fare:autoFare(km, tm)};
+  opts.push(auto);
+  if(km > 0.8){ pool = {mode:'pool', min:auto.min + 4, fare:poolEach(auto.fare), full:auto.fare}; opts.push(pool); }
+  var chosen;
+  if(policy === 'cheap'){
+    if(km <= 1.5 && !sf && !late) chosen = walk;
+    else if(feeder && !sf) chosen = feeder;
+    else if(share && !sf) chosen = share;
+    else if(pool) chosen = pool;
+    else if(late || sf) chosen = auto;
+    else chosen = km <= 2.5 ? walk : auto;
+  } else if(policy === 'fast'){
+    if(km <= 0.5) chosen = walk;
+    else if(ebike && !sf) chosen = ebike;
+    else chosen = auto;
+  } else if(policy === 'pool'){
+    if(km <= 0.8 && !sf) chosen = walk;
+    else chosen = pool || auto;
+  } else {
+    if(km <= 0.8 && !(sf && km > 0.4)) chosen = walk;
+    else if(late || sf) chosen = auto;
+    else if(feeder) chosen = feeder;
+    else if(ebike) chosen = ebike;
+    else if(km <= 1.3) chosen = walk;
+    else chosen = auto;
+  }
+  return {chosen:chosen, alts:opts.filter(function(o){ return o !== chosen; }), late:late && km > 0.8, feederOff: !!place.feeder && !running && !late};
+}
+function build(from, to, t0, sf, policy){
+  var route = metroRoute(from.station, to.station);
+  var items = [], notes = [], t = t0, fare = 0, peak = false, missed = null, mahaStops = 0, pinkStops = 0;
+  items.push({n:'place', p:from, t:t});
+  var a = lastMile(from, t, sf, policy);
+  items.push({leg:a.chosen.mode, km:from.km, min:a.chosen.min, fare:a.chosen.fare, full:a.chosen.full, freq:a.chosen.freq, toSt:from.station, alts:a.alts, t:t});
+  if(a.feederOff) notes.push({k:'feederOff'});
+  t += a.chosen.min; fare += a.chosen.fare;
+  items.push({n:'station', st:from.station, t:t});
+  route.forEach(function(r, i){
+    var L = LINES[r.line], wait = Math.round(headway(r.line, mod(t))/2), board = t + wait, bm = mod(board);
+    if(bm > L.last || bm < L.first){ if(!missed) missed = {line:r.line, last:L.last}; }
+    else if(L.last - bm <= 25) notes.push({k:'lastSoon', line:r.line, time:L.last});
+    if(isPeak(bm)) peak = true;
+    var ride = Math.round(r.stops * 2.2);
+    items.push({leg:'metro', line:r.line, stops:r.stops, dir:r.dir, toStop:r.to, fromStop:r.from, min:wait + ride, wait:wait, board:board, t:t});
+    t = board + ride;
+    if(L.op === 'pmrda') pinkStops += r.stops; else mahaStops += r.stops;
+    if(i < route.length - 1){ items.push({n:'change', st:r.to, t:t, twoOp: LINES[route[i+1].line].op !== L.op}); t += 5; }
+    else items.push({n:'station', st:r.to, t:t});
+  });
+  fare += fareMaha(mahaStops) + farePink(pinkStops);
+  var b = lastMile(to, t, sf, policy);
+  items.push({leg:b.chosen.mode, km:to.km, min:b.chosen.min, fare:b.chosen.fare, full:b.chosen.full, freq:b.chosen.freq, toPlace:to, alts:b.alts, t:t});
+  if(b.feederOff && !a.feederOff) notes.push({k:'feederOff'});
+  t += b.chosen.min; fare += b.chosen.fare;
+  items.push({n:'place', p:to, t:t});
+  var ops = {}; route.forEach(function(r){ ops[LINES[r.line].op] = 1; });
+  if(Object.keys(ops).length > 1) notes.unshift({k:'twoQR'});
+  var late = a.late || b.late || mod(t0) >= 1350;
+  if(late) notes.push({k:'late'});
+  if(peak) notes.push({k:'peak'});
+  if(sf) notes.push({k:'stepFree'});
+  if(a.chosen.mode === 'pool' || b.chosen.mode === 'pool') notes.push({k:'pool'});
+  if(a.chosen.mode === 'shareauto' || b.chosen.mode === 'shareauto') notes.push({k:'share'});
+  [from, to].forEach(function(p){ if(p.note) notes.push({k:'place_' + p.note}); });
+  if(missed){
+    var stops = route.reduce(function(s, r){ return s + r.stops; }, 0);
+    var km = Math.round((stops * 1.1 + from.km + to.km) * 10) / 10;
+    var cf = Math.round((50 + km * 20) * (isNight(mod(t0)) ? 1.25 : 1));
+    var cm = Math.round(km / 25 * 60) + 8;
+    return {items:[{n:'place', p:from, t:t0}, {leg:'cab', km:km, min:cm, fare:cf, toPlace:to, alts:[], t:t0}, {n:'place', p:to, t:t0 + cm}],
+      notes:[{k:'missed', line:missed.line, last:missed.last, km:km, fare:cf}], total:cm, fare:cf, depart:t0, arrive:t0 + cm, route:route, a:a, b:b, missed:missed, late:mod(t0) >= 1320, policy:policy};
+  }
+  return {items:items, notes:notes, total:t - t0, fare:fare, depart:t0, arrive:t, route:route, a:a, b:b, missed:null, late:late, policy:policy};
+}
+function makePlan(from, to, t, by, sf, policy){
+  var p = build(from, to, t, sf, policy);
+  if(by){
+    var d = t - p.total - 5; p = build(from, to, d, sf, policy);
+    d = t - p.total - 5; p = build(from, to, d, sf, policy); p.target = t;
+  }
+  return p;
+}
+function sig(p){ return p.items.filter(function(i){ return i.leg; }).map(function(i){ return i.leg; }).join('-'); }
+function buildBus(from, to, t0){
+  var tm = mod(t0); if(tm < 330 || tm > 1350) return null;
+  var r = metroRoute(from.station, to.station), stops = r.reduce(function(n, x){ return n + x.stops; }, 0);
+  var km = Math.round((stops * 1.15 + from.km + to.km) * 10) / 10;
+  var ride = Math.round(km / (isPeak(tm) ? 12 : 17) * 60), min = 5 + 8 + ride;
+  var fare = km <= 5 ? 10 : km <= 10 ? 15 : km <= 15 ? 20 : km <= 20 ? 25 : 30;
+  var notes = [{k:'busOnly'}]; if(tm >= 1290) notes.push({k:'late'});
+  return {items:[{n:'place', p:from, t:t0}, {leg:'bus', km:km, min:min, fare:fare, toPlace:to, alts:[], t:t0}, {n:'place', p:to, t:t0 + min}],
+    notes:notes, total:min, fare:fare, depart:t0, arrive:t0 + min, route:[], a:null, b:null, missed:null, late:tm >= 1350, policy:'bus', busOnly:true};
+}
+function makeOptions(from, to, t, by, sf){
+  var best = makePlan(from, to, t, by, sf, 'best');
+  best.label = 'optBest';
+  var list = [best];
+  var cheap = makePlan(from, to, t, by, sf, 'cheap');
+  if(sig(cheap) !== sig(best) && cheap.fare < best.fare){ cheap.label = 'optCheap'; list.push(cheap); }
+  var fast = makePlan(from, to, t, by, sf, 'fast');
+  if(list.every(function(x){ return sig(x) !== sig(fast); }) && fast.total < best.total){ fast.label = 'optFast'; list.push(fast); }
+  var pool = makePlan(from, to, t, by, sf, 'pool');
+  if(!pool.missed && sig(pool).indexOf('pool') >= 0 && list.every(function(x){ return sig(x) !== sig(pool); })){ pool.label = 'optPool'; list.push(pool); }
+  if(!sf){
+    var bus = buildBus(from, to, t);
+    if(bus && by){ for(var it = 0; it < 3 && bus; it++){ var nb = buildBus(from, to, t - bus.total - 5); if(!nb) break; bus = nb; } bus.target = t; }
+    if(bus){ bus.label = 'optBus'; list.push(bus); }
+  }
+  return list;
+}
+
+/* Next trains at a station (demo timetable) */
+function nextTrains(st, now){
+  var out = [];
+  lineOf(st).forEach(function(k){
+    var L = LINES[k], i = L.st.indexOf(st);
+    [[L.st[L.st.length-1], i < L.st.length - 1], [L.st[0], i > 0]].forEach(function(d){
+      if(!d[1]) return;
+      var offset = (d[0] === L.st[0] ? (L.st.length - 1 - i) : i) * 2;
+      var t = L.first + offset, times = [];
+      var guard = 0;
+      while(times.length < 2 && guard++ < 400){
+        if(t > now && t <= L.last + offset) times.push(t - now);
+        if(t > L.last + offset) break;
+        t += headway(k, mod(t));
+      }
+      out.push({line:k, dir:d[0], mins:times, first:L.first + offset});
+    });
+  });
+  return out;
+}
+function crowdAt(st, h){
+  var base = [0.25,0.45,0.85,1,0.8,0.55,0.45,0.45,0.5,0.45,0.45,0.55,0.8,1,0.9,0.6,0.4,0.25];
+  var v = base[Math.max(0, Math.min(17, h - 6))] * (BUSY[st] || 0.85);
+  return Math.min(1, v);
+}
+/* Coach-level crowd (demo model) */
+function lvlOf(v){ return v >= 0.8 ? 2 : v >= 0.5 ? 1 : 0; }
+function coachLevels(st, line, tm){
+  var h = Math.floor(mod(tm) / 60), base = crowdAt(st, h), w = [1.12, 0.95, 0.7], sh = Math.max(0, LINES[line].st.indexOf(st)) % 3;
+  return [0, 1, 2].map(function(i){ return Math.min(1, base * w[(i + sh) % 3]); });
+}
+function emptiest(vals){ var b = 0; vals.forEach(function(v, i){ if(v < vals[b]) b = i; }); return b; }
+
+/* ================= App state ================= */
+var S = {
+  lang: I18N[prefs.lang] ? prefs.lang : 'en',
+  plan: {fromText:'', toText:'', when:'now', time:'', sf:!!prefs.sf, msg:null, pick:false},
+  pending: null, options: null, ctx: null, trip: null,
+  live: {step:0, fb:null},
+  linesTab: 'pink', boardSt: null,
+  report: {st:'wakad', issue:null, photo:null, note:'', result:null},
+  pool: {dest:'', women:false, phase:'form', t:null, fromTrip:false},
+  fare: {km:3, night:false},
+  view: 'home'
+};
+function L(){ return I18N[S.lang]; }
+function fmt(t, lang){
+  var tm = mod(t), h = Math.floor(tm/60), m = tm % 60;
+  if((lang || S.lang) === 'en'){ var h12 = h % 12 || 12; return h12 + ':' + pad(m) + ' ' + (h < 12 ? 'am' : 'pm'); }
+  return h + ':' + pad(m);
+}
+function pname(p, lang){ return (lang || S.lang) === 'en' ? p.en : p.dv; }
+function sname(id, lang){ return (lang || S.lang) === 'en' ? ST[id][0] : ST[id][1]; }
+function lname(line, lang){ return LINES[line].name[lang || S.lang]; }
+var MODE_COLOR = {walk:'var(--walk)', feeder:'var(--bus)', ebike:'var(--ebike)', auto:'var(--auto)', cab:'var(--auto)', pool:'var(--pool)', shareauto:'var(--share)', bus:'var(--bus)'};
+function legColor(it){ return it.leg === 'metro' ? 'var(--' + it.line + ')' : MODE_COLOR[it.leg]; }
+function legBadge(it, lang){ var T = I18N[lang]; return it.leg === 'metro' ? T.lineBadge(lname(it.line, lang)) : T.modes[it.leg]; }
+
+/* ================= Icons ================= */
+var ICON = {
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  arrow:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+  swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  speaker:'<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/>',
+  play:'<path d="M7 4l13 8-13 8z"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  wheel:'<circle cx="12" cy="4" r="2"/><path d="M12 7v6h5l2 5"/><path d="M9 10.5a6 6 0 1 0 7.5 7.5"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  check:'<path d="M5 12l5 5L20 7"/>',
+  route:'<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H17"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4.5M12 17.5v.2"/>',
+  train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l2-4M15 21l-2-4"/>',
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  bag:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  rupee:'<path d="M6 4h12M6 9h12M9 4c6 0 6 9 0 9H6l8 7"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/>'
+};
+function icon(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>'; }
+
+/* ================= Shared renderers ================= */
+function legText(it, lang){
+  var T = I18N[lang];
+  var target = it.toSt ? T.stLabel(sname(it.toSt, lang)) : it.toPlace ? pname(it.toPlace, lang) : '';
+  switch(it.leg){
+    case 'walk': return T.walk(it.km, target);
+    case 'feeder': return T.feeder(target, it.freq, it.fare);
+    case 'ebike': return T.ebike(it.km, target, it.fare);
+    case 'auto': return T.auto(it.km, target, it.fare);
+    case 'cab': return T.cab(it.km, target, it.fare);
+    case 'pool': return T.pool(it.km, target, it.fare, it.full);
+    case 'shareauto': return T.shareauto(target, it.fare);
+    case 'bus': return T.bus(it.km, target, it.fare);
+    case 'metro': return it.dir === it.toStop ? T.metroEnd(sname(it.dir, lang), it.stops) : T.metro(lname(it.line, lang), sname(it.dir, lang), it.stops, sname(it.toStop, lang));
+  }
+  return '';
+}
+function noteText(n, lang){
+  var N = I18N[lang].notes;
+  if(n.k === 'lastSoon') return N.lastSoon(lname(n.line, lang), fmt(n.time, lang));
+  if(n.k === 'missed') return N.missed(lname(n.line, lang), fmt(n.last, lang), n.km, n.fare);
+  return N[n.k] || '';
+}
+var WARN = {late:1, lastSoon:1, missed:1, feederOff:1, place_kharadi:1};
+function stripHtml(p, lang){
+  var T = I18N[lang];
+  return '<ol class="strip">' + p.items.map(function(it){
+    if(it.n){
+      var name = it.n === 'place' ? pname(it.p, lang) : sname(it.st, lang);
+      var extra = it.n === 'change' ? '<p class="node-note">' + esc(it.twoOp ? T.changeTwo : T.changeSame) + '</p>' : '';
+      return '<li class="node ' + it.n + '"><span class="dot" aria-hidden="true"></span><div><span class="name">' + esc(name) + '</span>' + extra + '</div><span class="time">' + fmt(it.t, lang) + '</span></li>';
+    }
+    var alts = it.alts && it.alts.length ? '<p class="alts">' + esc(T.or) + ': ' + esc(it.alts.map(function(o){ return T.alt(T.modes[o.mode], o.min, o.fare); }).join('; ')) + '</p>' : '';
+    var cls = it.leg === 'walk' ? 'walk' : it.leg === 'auto' || it.leg === 'cab' ? 'auto' : '';
+    return '<li class="leg ' + it.leg + '" style="--c:' + legColor(it) + '"><span class="rail" aria-hidden="true"></span><div class="body"><span class="chip ' + cls + '">' + esc(legBadge(it, lang)) + '</span><span class="dur">' + it.min + ' ' + esc(T.min) + '</span><p class="instr">' + esc(legText(it, lang)) + '</p>' + alts + (it.leg === 'metro' ? coachRow(it, lang) : '') + '</div></li>';
+  }).join('') + '</ol>';
+}
+function notesHtml(p, lang){
+  if(!p.notes.length) return '';
+  return '<div class="notes">' + p.notes.map(function(n){ return '<p class="note' + (WARN[n.k] ? ' warn' : '') + '">' + esc(noteText(n, lang)) + '</p>'; }).join('') + '</div>';
+}
+function chipsHtml(p, lang){
+  return '<div class="chips">' + p.items.filter(function(i){ return i.leg; }).map(function(it, i){
+    var cls = it.leg === 'walk' ? 'walk' : it.leg === 'auto' || it.leg === 'cab' ? 'auto' : '';
+    return (i ? '<span class="sep" aria-hidden="true">›</span>' : '') + '<span class="chip ' + cls + '" style="--c:' + legColor(it) + '">' + esc(legBadge(it, lang)) + '</span>';
+  }).join('') + '</div>';
+}
+function stationOptions(sel){
+  return LINE_KEYS.map(function(k){
+    return '<optgroup label="' + esc(L().lineBadge(lname(k))) + '">' + LINES[k].st.map(function(id){
+      return '<option value="' + id + '"' + (id === sel ? ' selected' : '') + '>' + esc(sname(id)) + '</option>';
+    }).join('') + '</optgroup>';
+  }).join('');
+}
+function placeOptions(sel){
+  return '<option value="">' + esc(L().choose) + '</option>' + PICKABLE.map(function(p){ return '<option value="' + p.id + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(pname(p)) + '</option>'; }).join('');
+}
+function boardHtml(st){
+  var T = L(), rows = nextTrains(st, nowMin());
+  return '<div class="board">' + rows.map(function(r){
+    var right = r.mins.length ? T.inMin(r.mins[0], r.mins[1]) : (nowMin() < r.first ? T.firstAt(fmt(r.first)) : T.noTrains);
+    return '<div class="board-row"><span class="lbadge" style="--c:var(--' + r.line + ')" aria-hidden="true"></span><span><b>' + esc(T.towards(sname(r.dir))) + '</b><br><span class="small muted">' + esc(T.lineBadge(lname(r.line))) + (r.mins.length ? ' · ' + esc(T.lvl[lvlOf(crowdAt(st, Math.floor(nowMin() / 60)))]) : '') + '</span></span><span class="small"><b>' + esc(right) + '</b></span></div>';
+  }).join('') + '</div>';
+}
+function askForm(val){
+  var T = L();
+  return '<form class="ask" data-form="ask"><input name="q" autocomplete="off" value="' + esc(val || '') + '" placeholder="' + esc(T.searchPh) + '" aria-label="' + esc(T.searchPh) + '">' +
+    '<button type="button" class="round" data-act="mic" data-target="ask" aria-label="' + esc(T.speak) + '">' + icon('mic') + '</button>' +
+    '<button type="submit" class="round dark" aria-label="' + esc(T.go) + '">' + icon('arrow') + '</button></form>' +
+    '<div class="examples">' + T.examples.map(function(e){ return '<button type="button" data-act="example" data-q="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') + '</div>';
+}
+function pickChips(){
+  return '<div class="pick">' + KNOWN.map(function(id){ var p = placeById(id); return '<button type="button" data-act="fillPlace" data-id="' + id + '">' + esc(pname(p)) + '</button>'; }).join('') + '</div>';
+}
+function isLateNow(){ var t = nowMin(); return t >= 1320 || t < 300; }
+
+/* ================= Home ================= */
+function renderHome(){
+  var T = L(), h = '';
+  h += '<div class="v-head hello"><h1>' + esc(T.hello) + '</h1><p class="lead">' + esc(T.homeSub) + '</p></div>';
+  h += askForm('');
+  if(isLateNow()) h += '<div class="banner">' + icon('shield') + '<p>' + esc(T.lateBanner) + '</p></div>';
+  var hp = prefs.home && placeById(prefs.home), wp = prefs.work && placeById(prefs.work);
+  if(hp && wp){
+    h += '<div class="shortcuts">' +
+      '<button type="button" class="shortcut" data-act="goSaved" data-which="home">' + icon('home') + '<span><b>' + esc(T.goHome) + '</b><span>' + esc(T.toPlace(pname(hp))) + '</span></span></button>' +
+      '<button type="button" class="shortcut" data-act="goSaved" data-which="work">' + icon('bag') + '<span><b>' + esc(T.goWork) + '</b><span>' + esc(T.toPlace(pname(wp))) + '</span></span></button></div>';
+  } else {
+    h += '<div class="card row between"><p>' + esc(T.setPlaces) + '</p><a class="btn" href="#prefs">' + esc(T.addPlaces) + '</a></div>';
+  }
+  var tiles = [
+    ['route', T.qPlan, 'var(--ink)', 'href="#plan"'],
+    ['mic', T.qSpeak, 'var(--pink)', 'data-act="mic" data-target="ask"'],
+    ['alert', T.qReport, 'var(--alert)', 'href="#report"'],
+    ['wheel', T.qStepFree + (prefs.sf ? ' ✓' : ''), 'var(--aqua)', 'data-act="toggleSF"'],
+    ['shield', T.qSafe, 'var(--purple)', 'data-act="safeRide"'],
+    ['train', T.qLines, 'var(--bus)', 'href="#lines"'],
+    ['users', T.qPool, 'var(--pool)', 'data-act="poolNew"'],
+    ['rupee', T.qFare, 'var(--share)', 'href="#fare"']
+  ];
+  h += '<div class="tiles">' + tiles.map(function(t){
+    var tag = t[3].indexOf('href') === 0 ? 'a' : 'button';
+    return '<' + tag + ' class="tile" ' + t[3] + (tag === 'button' ? ' type="button"' : '') + (t[0] === 'wheel' ? ' aria-pressed="' + !!prefs.sf + '"' : '') + '><span class="ic" style="--c:' + t[2] + '">' + icon(t[0]) + '</span>' + esc(t[1]) + '</' + tag + '>';
+  }).join('') + '</div>';
+  var st = S.boardSt || (hp ? hp.station : 'civilcourt');
+  h += '<div class="card"><div class="row between" style="margin-bottom:10px;flex-wrap:wrap"><h2 style="margin:0">' + esc(T.nextTrains) + '</h2><select class="inp small" data-bind="boardSt" aria-label="' + esc(T.changeSt) + '">' + stationOptions(st) + '</select></div>' + boardHtml(st) + '</div>';
+  if(savedTrips.length) h += tripList(T.saved, savedTrips, 'saved');
+  h += tripList(T.recent, recent, 'recent');
+  h += '<div class="card updates"><h2>' + esc(T.updates) + '</h2>' + T.upd.map(function(u){ return '<p>' + esc(u) + '</p>'; }).join('') + '</div>';
+  return h;
+}
+function tripList(title, arr, kind){
+  var T = L();
+  var body = arr.length ? '<ul class="list">' + arr.slice(0, 5).map(function(r, i){
+    var f = placeById(r.from), t = placeById(r.to); if(!f || !t) return '';
+    return '<li><button type="button" data-act="openTrip" data-kind="' + kind + '" data-i="' + i + '"><span>' + esc(pname(f)) + ' → ' + esc(pname(t)) + (r.sf ? ' <span class="pill">♿</span>' : '') + '</span>' + icon('chev') + '</button></li>';
+  }).join('') + '</ul>' : '<p class="muted small">' + esc(T.noRecent) + '</p>';
+  return '<div class="card"><h2>' + esc(title) + '</h2>' + body + '</div>';
+}
+
+/* ================= Plan ================= */
+function renderPlan(){
+  var T = L(), P = S.plan, h = '';
+  h += '<div class="v-head"><h1>' + esc(T.planTitle) + '</h1></div>';
+  h += '<div class="card"><p class="ftitle">' + esc(T.askLabel) + '</p>' + askForm('') + '</div>';
+  if(P.msg) h += '<div class="msg' + (P.msgWarn ? ' warn' : '') + '">' + esc(P.msg) + (P.pick ? pickChips() : '') + '</div>';
+  h += '<div class="card" style="display:grid;gap:14px"><p class="ftitle" style="margin:0">' + esc(T.orPick) + '</p>';
+  h += '<div class="fromto"><div class="fields">' +
+    '<div class="fld"><label for="fFrom">' + esc(T.from) + '</label><input id="fFrom" list="placeList" autocomplete="off" data-bind="fromText" value="' + esc(P.fromText) + '" placeholder="' + esc(T.fromPh) + '"></div>' +
+    '<div class="fld"><label for="fTo">' + esc(T.to) + '</label><input id="fTo" list="placeList" autocomplete="off" data-bind="toText" value="' + esc(P.toText) + '" placeholder="' + esc(T.toPh) + '"></div>' +
+    '</div><button type="button" class="round" data-act="swap" aria-label="' + esc(T.swap) + '">' + icon('swap') + '</button></div>';
+  h += '<datalist id="placeList">' + PICKABLE.map(function(p){ return '<option value="' + esc(pname(p)) + '">'; }).join('') +
+    Object.keys(ST).map(function(id){ return '<option value="' + esc(sname(id)) + '">'; }).join('') + '</datalist>';
+  h += '<div><p class="ftitle">' + esc(T.when) + '</p><div class="seg" role="group" aria-label="' + esc(T.when) + '">' +
+    [['now', T.leaveNow], ['at', T.leaveAt], ['by', T.arriveBy]].map(function(o){ return '<button type="button" data-act="when" data-v="' + o[0] + '" aria-pressed="' + (P.when === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' +
+    (P.when !== 'now' ? '<div style="margin-top:8px"><input type="time" class="timepick" data-bind="time" value="' + esc(P.time || hhmm(nowMin())) + '" aria-label="' + esc(T.when) + '"></div>' : '') + '</div>';
+  h += '<label class="switch"><span><b>' + esc(T.stepFree) + '</b><br><span class="small muted">' + esc(T.stepFreeHint) + '</span></span><input type="checkbox" data-bind="sf"' + (P.sf ? ' checked' : '') + '></label>';
+  h += '<button type="button" class="btn btn-primary btn-big" data-act="find">' + esc(T.find) + '</button></div>';
+  return h;
+}
+function resolvePlace(text){
+  if(!text) return null;
+  var exact = PLACES.filter(function(p){ return norm(p.en) === norm(text) || norm(p.dv) === norm(text); })[0];
+  if(exact) return exact;
+  return findPlaces(text).places[0] || null;
+}
+function doFind(){
+  var T = L(), P = S.plan;
+  if(!P.fromText.trim() || !P.toText.trim()){ P.msg = T.needBoth; P.msgWarn = true; P.pick = false; render(); return; }
+  var f = resolvePlace(P.fromText), t = resolvePlace(P.toText);
+  if(!f || !t){ P.msg = T.unknown(!f ? P.fromText : P.toText); P.msgWarn = true; P.pick = true; S.fillTarget = !f ? 'fromText' : 'toText'; render(); return; }
+  var tm = P.when === 'now' ? nowMin() : (toMin(P.time) != null ? toMin(P.time) : nowMin());
+  if(S.api){
+    apiPost('plan', {from_id:f.id, to_id:t.id, time:P.when === 'now' ? '' : hhmm(tm), arrive_by:P.when === 'by', step_free:P.sf, now:hhmm(nowMin())})
+      .then(function(r){ if(r.status === 'same_station'){ P.msg = L().same; P.msgWarn = true; P.pick = false; render(); return; } runPlan(f, t, r.t, r.by, r.sf, S.lang, pname(f) + ' → ' + pname(t), r); })
+      .catch(function(){ apiDown(); runPlan(f, t, tm, P.when === 'by', P.sf, S.lang, pname(f) + ' → ' + pname(t)); });
+    return;
+  }
+  runPlan(f, t, tm, P.when === 'by', P.sf, S.lang, pname(f) + ' → ' + pname(t));
+}
+function runPlan(from, to, t, by, sf, lang, q, server){
+  var T = I18N[lang];
+  S.plan.fromText = pname(from, lang); S.plan.toText = pname(to, lang); S.plan.sf = sf;
+  if(from.station === to.station){ S.plan.msg = T.same; S.plan.msgWarn = true; S.plan.pick = false; go('plan'); render(); return; }
+  S.plan.msg = null;
+  S.options = server ? server.options.map(hydratePlan) : makeOptions(from, to, t, by, sf);
+  S.ctx = {from:from, to:to, t:t, by:by, sf:sf, lang:lang, q:q, reply:server ? server.reply : null, trace:server ? server.trace : null, mode:server ? server.mode : 'local'};
+  metrics.trips++; metrics[lang] = (metrics[lang] || 0) + 1;
+  if(S.options[0].late) metrics.late++;
+  if(sf) metrics.sf++;
+  store('metrics', metrics);
+  recent = recent.filter(function(r){ return !(r.from === from.id && r.to === to.id); });
+  recent.unshift({from:from.id, to:to.id, sf:sf}); recent = recent.slice(0, 6); store('recent', recent);
+  go('routes');
+}
+function handleAsk(q){
+  q = (q || '').trim(); if(!q) return;
+  var lang = detectLang(q), T = I18N[lang];
+  if(lang !== S.lang){ setLang(lang, true); toast(T.switched(T.langName[lang])); }
+  if(S.api){ apiAsk(q, lang); return; }
+  var found = findPlaces(q), places = found.places;
+  if(places.length === 1 && S.pending && S.pending !== places[0]) places = [S.pending, places[0]];
+  if(places.length < 2){
+    var one = places[0] || null; S.pending = one; S.plan.when = 'now';
+    S.plan.sf = !!prefs.sf || SF_RE.test(q);
+    S.plan.msg = one ? T.askOther(pname(one, lang)) : T.notFound; S.plan.msgWarn = false; S.plan.pick = true;
+    if(one){ S.plan.fromText = pname(one, lang); S.plan.toText = ''; S.fillTarget = 'toText'; } else S.fillTarget = S.plan.fromText ? 'toText' : 'fromText';
+    if(S.view === 'plan') render(); else go('plan');
+    return;
+  }
+  S.pending = null;
+  var pt = parseTime(found.resid);
+  var t = pt ? pt.t : nowMin(), by = pt ? pt.by : false;
+  var sf = !!prefs.sf || SF_RE.test(q);
+  S.plan.when = pt ? (by ? 'by' : 'at') : 'now'; S.plan.time = pt ? hhmm(t) : '';
+  runPlan(places[0], places[1], t, by, sf, lang, q);
+}
+
+/* ================= Routes ================= */
+function renderRoutes(){
+  var T = L(), c = S.ctx, h = '';
+  var whenTxt = c.by ? T.arriveBy + ' ' + fmt(c.t) : (S.plan.when === 'now' ? T.leaveNow : T.leaveAt + ' ' + fmt(c.t));
+  h += '<button type="button" class="back" data-act="nav" data-to="plan">' + icon('back') + esc(T.editTrip) + '</button>';
+  h += '<div class="v-head"><h1>' + esc(T.routesTitle) + '</h1><p class="lead">' + esc(pname(c.from)) + ' → ' + esc(pname(c.to)) + '. ' + esc(whenTxt) + (c.sf ? '. ' + esc(T.stepFree) : '') + '</p></div>';
+  if(S.options.some(function(p){ return p.late; })) h += '<div class="banner">' + icon('shield') + '<p>' + esc(T.lateBanner) + '</p></div>';
+  h += S.options.map(function(p, i){
+    return '<button type="button" class="route' + (i === 0 ? ' best' : '') + '" data-act="pickRoute" data-i="' + i + '">' +
+      '<span class="route-top"><span><b>' + p.total + ' ' + esc(T.min) + '</b> <span class="pill">' + esc(T[p.label]) + '</span></span><span class="fare">₹' + p.fare + '</span></span>' +
+      chipsHtml(p, S.lang) +
+      '<span class="small muted">' + esc(T.leave) + ' ' + fmt(p.depart) + ', ' + esc(T.arrive.toLowerCase()) + ' ' + fmt(p.arrive) + '</span></button>';
+  }).join('');
+  return h;
+}
+/* ================= Trip detail ================= */
+function tripTrace(c, p){
+  if(p.busOnly) return [
+    {fn:'detect_language', args:{text:c.q}, res:{language:I18N.en.langName[c.lang]}},
+    {fn:'bus_route', args:{from:c.from.en, to:c.to.en, time:hhmm(p.depart)}, res:{operator:'PMPML', distance_km:p.items[1].km, ride_min:p.total, fare:p.fare, live_tracking:'Google Maps (PMPML GTFS feed)'}},
+    {fn:'compose_answer', args:{language:c.lang}, res:'Bus-only plan sent: ' + p.total + ' min, ₹' + p.fare}
+  ];
+  var lines = p.route.map(function(r){ return r.line; });
+  var ops = []; p.route.forEach(function(r){ var o = LINES[r.line].op === 'maha' ? 'Maha Metro' : 'PMRDA'; if(ops.indexOf(o) < 0) ops.push(o); });
+  var firstBoard = null; p.items.forEach(function(it){ if(it.leg === 'metro' && firstBoard === null) firstBoard = it.board; });
+  var ex = {from:c.from.en, to:c.to.en}; ex[c.by ? 'arrive_by' : 'leave_at'] = hhmm(c.t); ex.step_free = c.sf;
+  function opt(lm){ return [lm.chosen].concat(lm.alts).map(function(o){ return o.mode + ' ' + o.min + ' min' + (o.fare ? ' ₹' + o.fare : ''); }); }
+  return [
+    {fn:'detect_language', args:{text:c.q}, res:{language:I18N.en.langName[c.lang]}},
+    {fn:'extract_trip', args:{text:c.q}, res:ex},
+    {fn:'nearest_station', args:{place:c.from.en}, res:{station:ST[c.from.station][0], distance_km:c.from.km}},
+    {fn:'nearest_station', args:{place:c.to.en}, res:{station:ST[c.to.station][0], distance_km:c.to.km}},
+    {fn:'metro_route', args:{from_station:ST[c.from.station][0], to_station:ST[c.to.station][0]},
+      res:{segments:p.route.map(function(r){ return LINES[r.line].name.en + ': ' + ST[r.from][0] + ' to ' + ST[r.to][0] + ', ' + r.stops + ' stops'; }), change_at: p.route.length > 1 ? 'Civil Court' : null, operators:ops}},
+    {fn:'crowd_forecast', args:{station:ST[c.from.station][0], time:hhmm(p.depart)}, res:(function(){ var m = p.items.filter(function(x){ return x.leg === 'metro'; })[0]; if(!m) return 'no metro leg'; var cl = coachLevels(m.fromStop, m.line, m.board); return {coaches:cl.map(function(v){ return I18N.en.lvl[lvlOf(v)]; }), emptiest_coach:emptiest(cl) + 1}; })()},
+    {fn:'last_mile_options', args:{place:c.from.en, time:hhmm(p.depart), step_free:c.sf, preference:p.policy}, res:{pick:p.a.chosen.mode, options:opt(p.a)}},
+    {fn:'last_train_check', args:{lines:lines, board_time: firstBoard !== null ? hhmm(firstBoard) : hhmm(p.depart)}, res: p.missed ? {running:false, last_train:hhmm(p.missed.last), fallback:'cab'} : {running:true}},
+    {fn:'last_mile_options', args:{place:c.to.en, step_free:c.sf, preference:p.policy}, res:{pick:p.b.chosen.mode, options:opt(p.b)}},
+    {fn:'compose_answer', args:{language:c.lang, warnings:p.notes.map(function(n){ return n.k; })}, res:'Plan sent: ' + p.items.filter(function(x){ return x.leg; }).length + ' legs, ' + p.total + ' min, ₹' + p.fare}
+  ];
+}
+function j(v){ return typeof v === 'string' ? v : JSON.stringify(v, null, 1).replace(/\n\s*/g, ' '); }
+function traceHtml(list){
+  return '<ol class="trace">' + list.map(function(c){ return '<li><div class="fn"><b>' + esc(c.fn) + '</b>(' + esc(j(c.args)) + ')</div><pre class="res">' + esc(j(c.res)) + '</pre></li>'; }).join('') + '</ol>';
+}
+function summaryText(tr){
+  if(tr.reply) return tr.reply;
+  var T = I18N[tr.lang], p = tr.p, f = pname(tr.from, tr.lang), t = pname(tr.to, tr.lang);
+  return p.missed ? T.sumMissed(f, t) : T.summary(f, t, p.total, p.fare, fmt(p.depart, tr.lang), fmt(p.arrive, tr.lang), tr.by ? fmt(p.target, tr.lang) : null);
+}
+function renderTrip(){
+  var tr = S.trip, p = tr.p, lang = tr.lang, T = I18N[lang], h = '';
+  h += '<button type="button" class="back" data-act="nav" data-to="routes">' + icon('back') + esc(T.back) + '</button>';
+  h += '<p class="say">' + (tr.mode === 'gemini' ? '<span class="pill" style="margin-right:6px">Gemini</span>' : '') + esc(summaryText(tr)) + '</p>';
+  h += '<div class="card"><div class="trip-head">' +
+    '<div class="stat"><b>' + p.total + ' ' + esc(T.min) + '</b><span>' + esc(T.total) + '</span></div>' +
+    '<div class="stat"><b>' + fmt(p.depart, lang) + '</b><span>' + esc(T.leave) + '</span></div>' +
+    '<div class="stat"><b>' + fmt(p.arrive, lang) + '</b><span>' + esc(T.arrive) + '</span></div>' +
+    '<div class="stat"><b>₹' + p.fare + '</b><span>' + esc(T.fare) + '</span></div></div></div>';
+  h += '<div class="card">' + stripHtml(p, lang) + '</div>';
+  h += notesHtml(p, lang);
+  var isSaved = savedTrips.some(function(s){ return s.from === tr.from.id && s.to === tr.to.id; });
+  h += '<div class="sticky-actions"><button type="button" class="btn btn-primary btn-big" data-act="start">' + icon('play') + esc(T.start) + '</button>' +
+    '<div class="btns">' +
+    '<button type="button" class="btn" data-act="save">' + icon('star') + esc(isSaved ? T.savedOk : T.save) + '</button>' +
+    '<button type="button" class="btn" data-act="share">' + icon('share') + esc(T.share) + '</button>' +
+    '<button type="button" class="btn" data-act="listen">' + icon('speaker') + esc(T.listen) + '</button>' +
+    '<button type="button" class="btn" data-act="reportTrip">' + icon('alert') + esc(T.reportHere) + '</button></div></div>';
+  if(!p.missed && !p.busOnly && tr.to.km > 0.8 && tr.to.id.indexOf('st_') !== 0){
+    var lastSt = p.route.length ? p.route[p.route.length - 1].to : tr.to.station, full = autoFare(tr.to.km, p.arrive), each = poolEach(full);
+    var riders = 2 + Math.floor((tr.to.km * 10 + mod(p.arrive)) % 4);
+    h += '<div class="card" style="display:grid;gap:8px;border-left:5px solid var(--pool)"><div class="row">' + icon('users') + '<b>' + esc(T.poolCardT(riders)) + '</b></div><p>' + esc(T.poolCardB(each, full)) + '</p><button type="button" class="btn btn-primary" data-act="poolFromTrip" style="justify-self:start">' + esc(T.findPool) + '</button></div>';
+  }
+  var needShuttle = (tr.from.shuttle && tr.from.km > 1) || (tr.to.shuttle && tr.to.km > 1);
+  if(needShuttle && !p.missed){
+    h += tr.shuttled ? '<p class="msg">' + icon('check') + ' ' + esc(T.shuttleDone) + '. ' + esc(T.shuttleThanks) + '</p>'
+      : '<button type="button" class="btn" data-act="shuttle" style="justify-self:start">' + icon('bus') + esc(T.shuttleAsk) + '</button>';
+  }
+  if(prefs.showAI){
+    h += '<details class="ai card"><summary>' + esc(T.aiSteps) + '</summary><p class="small muted" style="margin-top:8px">' + esc(tr.mode === 'gemini' ? T.aiNoteLive : T.aiNote) + '</p>' + traceHtml(tr.serverTrace || tripTrace(tr, p)) + '</details>';
+  }
+  return h;
+}
+function planText(tr, forContact){
+  var T = I18N[tr.lang], p = tr.p, lines = [], i = 1;
+  if(forContact && prefs.contactName) lines.push(T.shareFor(prefs.contactName));
+  lines.push(T.cardTitle);
+  lines.push(pname(tr.from, tr.lang) + ' → ' + pname(tr.to, tr.lang));
+  lines.push(T.leave + ' ' + fmt(p.depart, tr.lang) + ', ' + T.arrive + ' ' + fmt(p.arrive, tr.lang) + ' (' + p.total + ' ' + T.min + ', ≈₹' + p.fare + ')');
+  p.items.forEach(function(it){
+    if(it.leg) lines.push((i++) + '. ' + legText(it, tr.lang));
+    else if(it.n === 'change') lines.push((i++) + '. ' + T.changeAt(sname(it.st, tr.lang)) + ': ' + (it.twoOp ? T.changeTwo : T.changeSame));
+  });
+  return lines.join('\n');
+}
+
+/* ================= Live trip ================= */
+function liveSteps(tr){
+  var T = I18N[tr.lang], out = [];
+  tr.p.items.forEach(function(it){
+    if(it.leg) out.push({color:legColor(it), badge:legBadge(it, tr.lang), text:legText(it, tr.lang), t:it.t, it:it});
+    else if(it.n === 'change') out.push({color:'var(--ink)', badge:T.changeAt(sname(it.st, tr.lang)), text:it.twoOp ? T.changeTwo : T.changeSame, t:it.t, change:true});
+  });
+  return out;
+}
+function renderLive(){
+  var tr = S.trip, T = I18N[tr.lang], steps = liveSteps(tr), k = S.live.step, h = '';
+  h += '<div class="v-head"><h1>' + esc(T.liveTitle) + '</h1><p class="lead">' + esc(pname(tr.from, tr.lang)) + ' → ' + esc(pname(tr.to, tr.lang)) + '. ' + esc(T.eta(fmt(tr.p.arrive, tr.lang))) + '</p></div>';
+  if(k >= steps.length){
+    h += '<div class="card done-card"><span class="ok">' + icon('check') + '</span><h2>' + esc(T.arrivedT) + '</h2>';
+    if(S.live.fb) h += '<p>' + esc(T.thanks) + '</p>';
+    else h += '<p>' + esc(T.arrivedQ) + '</p><div class="btns" style="justify-content:center"><button type="button" class="btn btn-primary" data-act="fb" data-v="yes">' + esc(T.yes) + '</button><button type="button" class="btn" data-act="fb" data-v="no">' + esc(T.no) + '</button></div>';
+    h += '<a class="btn" href="#home">' + esc(I18N[tr.lang].navHome) + '</a></div>';
+    return h;
+  }
+  var s = steps[k];
+  h += '<div><p class="small muted" style="margin-bottom:6px">' + esc(T.stepOf(k + 1, steps.length)) + '</p><div class="progress"><i style="width:' + Math.round(k / steps.length * 100) + '%"></i></div></div>';
+  var sub = fmt(s.t, tr.lang);
+  if(s.it && s.it.leg === 'metro') sub += '. ' + T.trainIn(s.it.wait);
+  h += '<div class="now-card" style="--c:' + s.color + '"><span class="chip ' + (s.it && s.it.leg === 'walk' ? 'walk' : s.it && (s.it.leg === 'auto' || s.it.leg === 'cab') ? 'auto' : '') + '" style="--c:' + s.color + ';justify-self:start">' + esc(s.badge) + '</span>' +
+    '<p class="big">' + esc(s.text) + '</p><p class="when">' + esc(sub) + '</p></div>';
+  if(s.it && s.it.leg === 'metro'){
+    var cl = coachLevels(s.it.fromStop, s.it.line, s.it.board), lv = cl.map(lvlOf);
+    h += '<div class="card" style="display:grid;gap:10px"><h2 style="margin:0">' + esc(T.crowdTitle) + '</h2><div class="coaches">' + lv.map(function(l, i){ return '<span class="coach-big lv' + l + '">' + esc(T.coachN(i + 1)) + '<br>' + esc(T.lvl[l]) + '</span>'; }).join('') + '</div>' +
+      (Math.max.apply(null, lv) > 0 ? '<p>' + esc(T.crowdTip(emptiest(cl) + 1)) + '</p>' : '') +
+      (S.live.crowdDone ? '<p class="msg">' + esc(T.crowdThanks) + '</p>' : '<p class="ftitle" style="margin:0">' + esc(T.crowdAsk) + '</p><div class="btns">' + [0, 1, 2].map(function(l){ return '<button type="button" class="btn" data-act="crowdRep" data-v="' + l + '">' + esc(T.lvl[l]) + '</button>'; }).join('') + '</div>') +
+      '<p class="small muted">' + esc(T.crowdSource) + '</p></div>';
+  }
+  if(k === steps.length - 1 && tr.p.late) h += '<div class="banner">' + icon('shield') + '<p>' + esc(T.liveLate) + '</p></div>';
+  h += '<div class="btns">' + (k > 0 ? '<button type="button" class="btn" data-act="liveStep" data-d="-1">' + icon('back') + esc(T.prev) + '</button>' : '') +
+    '<button type="button" class="btn btn-primary" style="flex:1" data-act="liveStep" data-d="1">' + esc(k === steps.length - 1 ? T.arrivedT : T.next) + '</button></div>';
+  h += '<div class="card"><h2>' + esc(T.allSteps) + '</h2><ol class="steps">' + steps.map(function(x, i){
+    return '<li class="' + (i < k ? 'done' : i === k ? 'cur' : '') + '"><span class="d" aria-hidden="true"></span>' + esc(x.badge) + ', ' + fmt(x.t, tr.lang) + '</li>';
+  }).join('') + '</ol></div>';
+  h += '<div class="btns"><button type="button" class="btn" data-act="shareLive">' + icon('share') + esc(T.shareLive) + '</button>' +
+    '<a class="btn btn-danger" href="tel:112">' + icon('phone') + esc(T.call112) + '</a>' +
+    '<a class="btn" href="#home">' + esc(T.endTrip) + '</a></div>';
+  return h;
+}
+
+/* ================= Lines ================= */
+function along(pts, f){
+  var segs = [], total = 0;
+  for(var i = 1; i < pts.length; i++){ var d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); segs.push(d); total += d; }
+  var target = f * total;
+  for(var k = 0; k < segs.length; k++){
+    if(target <= segs[k] || k === segs.length - 1){ var r = segs[k] ? Math.min(1, target / segs[k]) : 0; return [pts[k][0] + (pts[k+1][0]-pts[k][0])*r, pts[k][1] + (pts[k+1][1]-pts[k][1])*r]; }
+    target -= segs[k];
+  }
+  return pts[pts.length-1];
+}
+function netMap(){
+  var CC = [190,115];
+  var PATHS = {purple:[[[110,18],[175,80],CC],[CC,[200,205]]], aqua:[[[30,172],[130,150],CC],[CC,[240,105],[322,82]]], pink:[[[16,60],[130,100],CC],null]};
+  var svg = '<svg class="netmap" viewBox="0 0 340 222" role="img" aria-label="Pune Metro network map">';
+  var dots = '';
+  LINE_KEYS.forEach(function(k){
+    var st = LINES[k].st, ci = st.indexOf('civilcourt'), before = st.slice(0, ci + 1), after = st.slice(ci);
+    [PATHS[k][0], PATHS[k][1]].forEach(function(path){ if(path) svg += '<polyline points="' + path.map(function(p){ return p.join(','); }).join(' ') + '" fill="none" stroke="var(--' + k + ')" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    function dot(id, pos){ if(id === 'civilcourt') return; dots += '<a href="#station-' + id + '"><circle cx="' + pos[0].toFixed(1) + '" cy="' + pos[1].toFixed(1) + '" r="4" fill="var(--surface)" stroke="var(--' + k + ')" stroke-width="2.5"><title>' + esc(sname(id)) + '</title></circle></a>'; }
+    before.forEach(function(id, i){ dot(id, along(PATHS[k][0], before.length > 1 ? i / (before.length - 1) : 0)); });
+    if(PATHS[k][1]) after.forEach(function(id, i){ if(i) dot(id, along(PATHS[k][1], i / (after.length - 1))); });
+  });
+  svg += dots + '<a href="#station-civilcourt"><circle cx="190" cy="115" r="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"><title>' + esc(sname('civilcourt')) + '</title></circle></a>';
+  var labels = [['pcmc',118,14,'start'],['swargate',208,208,'start'],['vanaz',30,190,'start'],['ramwadi',322,74,'end'],['maan',16,50,'start'],['civilcourt',202,128,'start']];
+  labels.forEach(function(l){ svg += '<text x="' + l[1] + '" y="' + l[2] + '" text-anchor="' + l[3] + '" font-size="11" font-weight="700" fill="var(--ink)" style="font-family:var(--font-body)">' + esc(sname(l[0]).replace(/ \(.*\)/, '')) + '</text>'; });
+  return svg + '</svg>';
+}
+function renderLines(){
+  var T = L(), k = S.linesTab, Ln = LINES[k] || LINES.pink, h = '';
+  h += '<div class="v-head"><h1>' + esc(T.linesTitle) + '</h1><p class="lead">' + esc(T.linesSub) + '</p></div>';
+  h += '<div class="card">' + netMap() + '</div>';
+  h += '<div class="line-tabs" role="group" aria-label="' + esc(T.linesTitle) + '">' + LINE_KEYS.map(function(x){ return '<button type="button" data-act="lineTab" data-v="' + x + '" style="--c:var(--' + x + ')" aria-pressed="' + (x === k) + '">' + esc(T.lineBadge(lname(x))) + '</button>'; }).join('') + '<button type="button" data-act="lineTab" data-v="bus" style="--c:var(--bus)" aria-pressed="' + (k === 'bus') + '">' + esc(T.busesTab) + '</button></div>';
+  if(k === 'bus') return h + busesHtml();
+  h += '<div class="card" style="--c:var(--' + k + ')"><h2>' + esc(T.lineBadge(lname(k))) + '</h2><p class="small muted">' + esc(T.stationsN(Ln.st.length)) + '. ' + esc(T.runBy) + ': ' + esc(Ln.op === 'maha' ? T.opMaha : T.opPmrda) + '. ' + esc(T.hours) + ': ' + esc(T.firstLast(fmt(Ln.first), fmt(Ln.last))) + '</p>';
+  h += '<ul class="stations" style="margin-top:10px">' + Ln.st.map(function(id){
+    var x = id === 'civilcourt', tags = [];
+    if(x) tags.push(T.interchange);
+    if(PARKING.indexOf(id) >= 0) tags.push(T.fParking);
+    if(EBIKE.indexOf(id) >= 0) tags.push(T.fEbike);
+    if(feedersAt(id).length) tags.push(T.fFeeder);
+    return '<li><span class="track" aria-hidden="true"></span><button type="button" data-act="nav" data-to="station-' + id + '"><span class="sd' + (x ? ' x' : '') + '" aria-hidden="true"></span><span class="sn">' + esc(sname(id)) + '</span><span class="tags">' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</span></button></li>';
+  }).join('') + '</ul></div>';
+  return h;
+}
+function renderStation(id){
+  var T = L(), ls = lineOf(id), h = '';
+  if(!ST[id]) return '<p>' + esc(T.notFound) + '</p>';
+  h += '<button type="button" class="back" data-act="nav" data-to="lines">' + icon('back') + esc(T.linesTitle) + '</button>';
+  h += '<div class="v-head"><h1>' + esc(sname(id)) + '</h1><div class="chips">' + ls.map(function(k){ return '<span class="chip" style="--c:var(--' + k + ')">' + esc(T.lineBadge(lname(k))) + '</span>'; }).join('') + (ls.length > 1 ? '<span class="pill">' + esc(T.interchange) + '</span>' : '') + '</div></div>';
+  h += '<div class="btns"><button type="button" class="btn btn-primary" data-act="stPlan" data-dir="from" data-id="' + id + '">' + icon('route') + esc(T.planFrom) + '</button><button type="button" class="btn" data-act="stPlan" data-dir="to" data-id="' + id + '">' + icon('pin') + esc(T.planTo) + '</button></div>';
+  h += '<div class="card"><h2>' + esc(T.nextTrains) + '</h2>' + boardHtml(id) + '<p class="small muted" style="margin-top:8px">' + esc(T.hours) + ': ' + ls.map(function(k){ return T.lineBadge(lname(k)) + ' ' + T.firstLast(fmt(LINES[k].first), fmt(LINES[k].last)); }).join('; ') + '</p></div>';
+  var feeders = feedersAt(id);
+  var fac = [['fLift', true], ['fRamp', true], ['fToilet', ls.indexOf('pink') >= 0 || BUSY[id]], ['fParking', PARKING.indexOf(id) >= 0], ['fEbike', EBIKE.indexOf(id) >= 0], ['fFeeder', feeders.length > 0]];
+  h += '<div class="card"><h2>' + esc(T.facilities) + '</h2><div class="fac">' + fac.map(function(f){ return '<div class="' + (f[1] ? '' : 'no') + '">' + (f[1] ? icon('check') : '') + esc(T[f[0]]) + '</div>'; }).join('') + '</div></div>';
+  var hr = Math.floor(nowMin() / 60), vals = [], lvl;
+  for(var x = 6; x <= 23; x++) vals.push(crowdAt(id, x));
+  var cur = hr >= 6 && hr <= 23 ? crowdAt(id, hr) : 0;
+  lvl = cur >= 0.75 ? T.busy : cur >= 0.45 ? T.moderate : T.quiet;
+  h += '<div class="card"><h2>' + esc(T.crowd) + '</h2><p class="small"><b>' + esc(T.crowdNow(lvl)) + '</b></p><div class="bars" aria-hidden="true">' + vals.map(function(v, i){ return '<div class="' + (i + 6 === hr ? 'now' : '') + '" style="height:' + Math.round(v * 100) + '%"></div>'; }).join('') + '</div><div class="bars-x"><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span><span>21</span><span>23</span></div>' + crowdExtra(id) + '</div>';
+  var near = PICKABLE.filter(function(p){ return p.station === id; });
+  h += '<div class="card"><h2>' + esc(T.lastMile) + '</h2>' + (feeders.length ? feeders.map(function(p){ return '<p class="small" style="padding:4px 0">' + icon('bus') + ' ' + esc(T.feederEvery(pname(p), p.feeder)) + '</p>'; }).join('') : '<p class="small muted">' + esc(T.noFeeder) + '</p>') +
+    (near.length ? '<ul class="list" style="margin-top:6px">' + near.map(function(p){ return '<li><div class="li"><span>' + esc(pname(p)) + '</span><span class="small muted">' + p.km + ' km</span></div></li>'; }).join('') + '</ul>' : '') + '</div>';
+  h += stationTransport(id);
+  var cnt = hotCounts().filter(function(x){ return x.st === id; }).reduce(function(s, x){ return s + x.n; }, 0);
+  h += '<div class="card row between"><p>' + esc(T.reportsHere(cnt)) + '</p><button type="button" class="btn" data-act="stReport" data-id="' + id + '">' + icon('alert') + esc(T.reportHere) + '</button></div>';
+  return h;
+}
+/* ================= Report ================= */
+var ISSUES = ['noauto','refusal','lift','unsafe','footpath','crowd','ticket'];
+var HOT_SEED = [
+  {st:'punestation', issue:'refusal', n:8}, {st:'swargate', issue:'refusal', n:5},
+  {st:'wakad', issue:'noauto', n:14}, {st:'hinjewadi', issue:'noauto', n:9}, {st:'civilcourt', issue:'ticket', n:7},
+  {st:'ramwadi', issue:'noauto', n:6}, {st:'swargate', issue:'crowd', n:4}, {st:'maan', issue:'footpath', n:4}
+];
+var ISSUE_RE = [
+  ['lift', /(lift|elevator|escalator|लिफ्ट|एस्केलेटर)/i], ['unsafe', /(dark|unsafe|light|scary|अंधार|असुरक्षित|अंधेरा)/i],
+  ['refusal', /(refus|overcharg|meter|नकार|जास्त भाडे|मना|ज़्यादा किराया)/i],
+  ['noauto', /(auto|rickshaw|feeder|bus|cab|रिक्षा|ऑटो|फीडर|बस)/i], ['footpath', /(footpath|pavement|sidewalk|पदपथ|फुटपाथ)/i],
+  ['crowd', /(crowd|rush|गर्दी|भीड़)/i], ['ticket', /(ticket|qr|तिकीट|टिकट)/i]
+];
+function hotCounts(){
+  var m = {};
+  HOT_SEED.forEach(function(h){ m[h.st + ':' + h.issue] = {st:h.st, issue:h.issue, n:h.n}; });
+  myReports.forEach(function(r){ var k = r.st + ':' + r.issue; if(m[k]) m[k].n++; else m[k] = {st:r.st, issue:r.issue, n:1}; });
+  return Object.keys(m).map(function(k){ return m[k]; }).sort(function(a, b){ return b.n - a.n; });
+}
+function hotHtml(lang){
+  var T = I18N[lang], list = hotCounts().slice(0, 6), max = list.length ? list[0].n : 1;
+  return '<ul class="hot">' + list.map(function(h){
+    var fresh = S.freshHot === h.st + ':' + h.issue;
+    return '<li' + (fresh ? ' class="fresh"' : '') + '><span><b>' + esc(sname(h.st, lang)) + '</b> <span class="muted">' + esc(T.issues[h.issue]) + '</span></span><span>' + esc(T.reports(h.n)) + '</span><span class="bar"><i style="width:' + Math.round(h.n / max * 100) + '%"></i></span></li>';
+  }).join('') + '</ul>';
+}
+function authority(st, issue){
+  var ops = {}; lineOf(st).forEach(function(l){ ops[LINES[l].op] = 1; });
+  var out = [];
+  if(ops.maha) out.push('Maha Metro');
+  if(ops.pmrda) out.push('PMRDA (Pune IT City Metro, Line 3)');
+  if(issue === 'noauto') out.push('PMPML (feeder buses)');
+  if(issue === 'refusal'){ out.length = 0; out.push('Pune RTO (auto and cab complaints)', 'Pune Traffic Police'); }
+  if((issue === 'footpath' || issue === 'unsafe') && !ops.pmrda) out.push('Pune Municipal Corporation');
+  return out;
+}
+function drafts(st, issue, note, photo, sev){
+  var d = new Date(), date = d.toLocaleDateString('en-IN'), tm = nowMin();
+  var en = 'Subject: ' + I18N.en.issues[issue] + ' at ' + ST[st][0] + ' metro station\n\nA rider reported this problem at ' + ST[st][0] + ' on ' + date + ' at about ' + fmt(tm, 'en') + '. ' +
+    (note ? 'Their note: “' + note + '” ' : '') + (photo ? 'A photo is attached. ' : '') + 'Priority: ' + I18N.en.sev[sev] + '. Please check and tell riders when it’s fixed.';
+  var mr = 'विषय: ' + ST[st][1] + ' मेट्रो स्थानकावर ' + I18N.mr.issues[issue] + '\n\n' + date + ' रोजी सुमारे ' + fmt(tm, 'mr') + ' वाजता एका प्रवाशाने ' + ST[st][1] + ' स्थानकावर ही समस्या कळवली. ' +
+    (note ? 'प्रवाशाचे शब्द: “' + note + '” ' : '') + (photo ? 'फोटो जोडला आहे. ' : '') + 'प्राधान्य: ' + I18N.mr.sev[sev] + '. कृपया तपासणी करून समस्या सुटल्यावर प्रवाशांना कळवावे.';
+  return {en:en, mr:mr};
+}
+function renderReport(){
+  var T = L(), R = S.report, h = '';
+  h += '<div class="v-head"><h1>' + esc(T.reportTitle) + '</h1><p class="lead">' + esc(T.rIntro) + '</p></div>';
+  if(R.result){
+    var x = R.result;
+    h += '<div class="card" style="display:grid;gap:12px"><div class="row">' + '<span class="tile" style="padding:0;border:0;background:none"><span class="ic" style="--c:var(--ok)">' + icon('check') + '</span></span><h2 style="margin:0">' + esc(T.rReady) + '</h2></div>' +
+      '<dl class="kv"><dt>' + esc(T.rStation) + '</dt><dd>' + esc(sname(x.st)) + '</dd><dt>' + esc(T.rProblem) + '</dt><dd>' + esc(T.issues[x.issue]) + '</dd>' +
+      '<dt>' + esc(T.rPriority) + '</dt><dd class="sev-' + x.sev + '">' + esc(T.sev[x.sev]) + '</dd><dt>' + esc(T.rGoes) + '</dt><dd>' + esc(x.auth.join(', ')) + '</dd>' +
+      '<dt>' + esc(T.rLang) + '</dt><dd>' + esc(T.langName[x.lang]) + '</dd></dl>' +
+      (x.photo ? '<div class="photo-prev"><img src="' + x.photo + '" alt=""></div>' : '') +
+      '<p class="ftitle" style="margin:0">' + esc(T.rDraft) + '</p><p class="draft" lang="en">' + esc(x.drafts.en) + '</p><p class="draft" lang="mr">' + esc(x.drafts.mr) + '</p>' +
+      (prefs.showAI ? '<details class="ai"><summary>' + esc(T.aiSteps) + '</summary>' + traceHtml(x.trace) + '</details>' : '') +
+      '<button type="button" class="btn" data-act="newReport" style="justify-self:start">' + esc(T.newReport) + '</button></div>';
+  } else {
+    h += '<div class="card" style="display:grid;gap:16px">' +
+      '<label style="display:grid;gap:6px"><span class="ftitle" style="margin:0">' + esc(T.rStation) + '</span><select class="sel" data-bind="rSt">' + stationOptions(R.st) + '</select></label>' +
+      '<fieldset style="border:0;padding:0;margin:0"><legend class="ftitle">' + esc(T.rIssue) + '</legend><div class="issue-chips">' + ISSUES.map(function(k){ return '<button type="button" data-act="issue" data-v="' + k + '" aria-pressed="' + (R.issue === k) + '">' + esc(T.issues[k]) + '</button>'; }).join('') + '</div></fieldset>' +
+      '<div class="pick-row"><label class="upload">' + icon('camera') + '<input type="file" accept="image/*" data-bind="photo">' + esc(T.rPhoto) + '</label>' +
+      '<button type="button" class="upload" data-act="mic" data-target="note">' + icon('mic') + esc(T.rVoice) + '</button></div>' +
+      (R.photo ? '<div class="photo-prev"><img src="' + R.photo + '" alt="Attached photo"><button type="button" class="btn" data-act="rmPhoto">' + esc(T.removePhoto) + '</button></div>' : '') +
+      '<label style="display:grid;gap:6px"><span class="ftitle" style="margin:0">' + esc(T.rNote) + '</span><textarea class="ta" rows="3" data-bind="rNote">' + esc(R.note) + '</textarea></label>' +
+      '<button type="button" class="btn btn-primary btn-big" data-act="sendReport">' + esc(T.rSend) + '</button></div>';
+  }
+  h += '<div class="card"><h2>' + esc(T.myReports) + '</h2>' + (myReports.length ? '<ul class="list">' + myReports.slice(0, 8).map(function(r){
+    return '<li><div class="li"><span>' + esc(T.issues[r.issue]) + '<span class="sub">' + esc(sname(r.st)) + ', ' + esc(new Date(r.ts).toLocaleDateString(S.lang === 'en' ? 'en-IN' : 'hi-IN')) + '</span></span><span class="status ' + r.status + '">' + esc(T['st' + r.status.charAt(0).toUpperCase() + r.status.slice(1)]) + '</span></div></li>';
+  }).join('') + '</ul>' : '<p class="small muted">' + esc(T.noReports) + '</p>') + '</div>';
+  h += '<div class="card"><h2>' + esc(T.hotspots) + '</h2><p class="small muted" style="margin:-6px 0 12px">' + esc(T.hotNote) + '</p>' + hotHtml(S.lang) + '</div>';
+  return h;
+}
+function sendReport(){
+  var T = L(), R = S.report, note = (R.note || '').trim(), issue = R.issue;
+  if(S.api){
+    if(!issue && !note){ toast(T.rNeed); return; }
+    apiPost('report', {station:R.st, issue:issue, note:note, photo:R.photo, now:hhmm(nowMin())}).then(function(r){
+      myReports.unshift({id:r.id, st:r.station, issue:r.issue, sev:r.severity, ts:Date.now(), status:'sent'}); store('reports', myReports.slice(0, 30));
+      metrics.reports++; store('metrics', metrics); S.freshHot = r.station + ':' + r.issue;
+      R.result = {st:r.station, issue:r.issue, sev:r.severity, auth:r.send_to, drafts:r.drafts, lang:r.language, photo:R.photo, trace:r.trace};
+      render(); window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
+    }).catch(function(){ apiDown(); sendReport(); });
+    return;
+  }
+  if(!issue && note){ for(var i = 0; i < ISSUE_RE.length; i++){ if(ISSUE_RE[i][1].test(note)){ issue = ISSUE_RE[i][0]; break; } } if(!issue) issue = 'other'; }
+  if(!issue){ toast(T.rNeed); return; }
+  var noteLang = note ? detectLang(note) : S.lang, tm = nowMin(), lateNow = tm >= 1350 || tm < 300;
+  var sev = (issue === 'lift' || issue === 'unsafe') ? 'high' : (issue === 'noauto' || issue === 'refusal') ? (lateNow || /(10:30|10\.30|night|रात्री|रात)/i.test(note) ? 'high' : 'medium') : (issue === 'other' ? 'low' : 'medium');
+  var auth = authority(R.st, issue), dr = drafts(R.st, issue, note, R.photo, sev);
+  var id = 'rpt_' + Math.random().toString(36).slice(2, 8);
+  myReports.unshift({id:id, st:R.st, issue:issue, sev:sev, ts:Date.now(), status:'sent'});
+  store('reports', myReports.slice(0, 30));
+  metrics.reports++; store('metrics', metrics);
+  S.freshHot = R.st + ':' + issue;
+  var count = hotCounts().filter(function(x){ return x.st === R.st && x.issue === issue; })[0].n;
+  var trace = [
+    {fn:'analyze_report', args:{photo: R.photo ? 'image attached' : null, voice_or_text: note || null, picked: R.issue}, res:{issue_type:issue, severity:sev, language:I18N.en.langName[noteLang], station:ST[R.st][0]}},
+    {fn:'route_to_authority', args:{station:ST[R.st][0], issue_type:issue}, res:{send_to:auth}},
+    {fn:'draft_complaint', args:{languages:['en','mr']}, res:'2 drafts ready'},
+    {fn:'save_report', args:{station:ST[R.st][0], issue_type:issue, severity:sev}, res:{id:id, hotspot_count:count}}
+  ];
+  R.result = {st:R.st, issue:issue, sev:sev, auth:auth, drafts:dr, lang:noteLang, photo:R.photo, trace:trace};
+  setTimeout(function(){ myReports.forEach(function(r){ if(r.id === id) r.status = 'forwarded'; }); store('reports', myReports.slice(0, 30)); if(S.view === 'report') render(); }, 6000);
+  render(); window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
+}
+
+/* ================= Insights (for planners and judges) ================= */
+var SHUTTLE_SEED = [
+  {area:'phase3', w:540, n:31}, {area:'blueridge', w:510, n:23}, {area:'phase3', w:1140, n:26},
+  {area:'blueridge', w:1110, n:17}, {area:'wakad', w:540, n:12}, {area:'kharadi', w:570, n:15}
+];
+function shuttleClusters(){
+  var m = {};
+  SHUTTLE_SEED.concat(shuttleVotes).forEach(function(v){ var k = v.area + ':' + v.w; if(!m[k]) m[k] = {area:v.area, w:v.w, n:0}; m[k].n += v.n || 1; });
+  return Object.keys(m).map(function(k){ return m[k]; }).sort(function(a, b){ return b.n - a.n; });
+}
+function renderInsights(){
+  var h = '', base = {trips:1248, en:610, mr:402, hi:236, late:187, sf:96, reports:63, yes:212, no:31, pool:341, saved:16820, crowd:529};
+  var v = {}; Object.keys(base).forEach(function(k){ v[k] = base[k] + (metrics[k] || 0); });
+  var rated = Math.round(v.yes / (v.yes + v.no) * 100);
+  h += '<div class="v-head"><h1>Insights for planners</h1><p class="lead">What riders ask for, where problems cluster, and where shuttles are needed. Demo numbers plus your activity in this app. Shown in English for city and metro staff.</p></div>';
+  h += '<div class="kpis">' + [[v.trips,'Trips planned'],[v.late,'Late-night plans'],[v.sf,'Step-free plans'],[v.pool,'Pooled rides'],['₹' + v.saved.toLocaleString('en-IN'),'Saved by pooling'],[v.crowd,'Coach crowd reports'],[v.reports,'Problem reports'],[rated + '%','Plans rated right']].map(function(k){ return '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+  var tot = v.en + v.mr + v.hi, pc = function(n){ return Math.round(n / tot * 100); };
+  h += '<div class="card"><h2>Languages riders use</h2><div class="langbar"><i style="width:' + pc(v.mr) + '%;background:var(--purple)"></i><i style="width:' + pc(v.hi) + '%;background:var(--pink)"></i><i style="width:' + pc(v.en) + '%;background:var(--aqua)"></i></div>' +
+    '<div class="legend"><span style="--c:var(--purple)">Marathi ' + pc(v.mr) + '%</span><span style="--c:var(--pink)">Hindi ' + pc(v.hi) + '%</span><span style="--c:var(--aqua)">English ' + pc(v.en) + '%</span></div>' +
+    '<p class="small muted" style="margin-top:8px">More than half of plans are asked for in Marathi or Hindi (demo figures), which today’s English-first apps handle poorly.</p></div>';
+  h += '<div id="apiIns"></div>';
+  h += crowdInsight();
+  h += '<div class="card"><h2>Problem hotspots this week</h2><p class="small muted" style="margin:-6px 0 12px">Includes auto refusals and overcharging, routed to the RTO with station and time.</p>' + hotHtml('en') + '</div>';
+  h += transportMix();
+  var cl = shuttleClusters(), top = cl[0], tp = placeById(top.area);
+  function win(w){ return fmt(w, 'en') + ' to ' + fmt(w + 30, 'en'); }
+  function plan(n){ var buses = Math.max(1, Math.ceil(n / 30)), every = n >= 25 ? 10 : n >= 15 ? 15 : 20; return buses + (buses > 1 ? ' mini-buses' : ' mini-bus') + ', every ' + every + ' min'; }
+  h += '<div class="card"><h2>Shuttle demand</h2><p class="small muted" style="margin:-4px 0 6px">Riders ask for shuttles from trip screens when the station is far. Requests are grouped by area and half-hour.</p>' +
+    cl.slice(0, 5).map(function(c){ var p = placeById(c.area); return '<div class="cluster"><div class="row between"><b>' + esc(p.en) + ' to ' + esc(ST[p.station][0]) + ' station</b><span class="pill">' + c.n + ' riders</span></div><span class="small muted">' + win(c.w) + '. Suggested: ' + plan(c.n) + '</span></div>'; }).join('') +
+    '<p class="ftitle" style="margin-top:10px">Proposal drafted by Gemini (simulated)</p><p class="proposal">Riders near ' + esc(tp.en) + ' asked ' + top.n + ' times this week for a ride to ' + esc(ST[tp.station][0]) + ' station between ' + win(top.w) + '. A ' + plan(top.n) + ' in that window would cover them. ' + (tp.note === 'itpark' || tp.note === 'blueridge' ? 'Many offices and townships here sit 1 to 3 km from the station, and riders say today’s shuttle doesn’t reach inside the townships. ' : '') + 'Suggest a four-week pilot with PMPML or Maha Metro’s planned feeder service, then compare metro ridership at the station before and after.</p></div>';
+  h += '<div class="card"><h2>How MetroSaathi works</h2><div class="flow">' +
+    '<div class="box"><b>Rider</b>Speaks or types in Marathi, Hindi or English</div><div class="arrow">↓</div>' +
+    '<div class="box"><b>Web app</b>Firebase Hosting</div><div class="arrow">↓</div>' +
+    '<div class="box"><b>Backend</b>FastAPI on Cloud Run</div><div class="arrow">↕</div>' +
+    '<div class="box ai"><b>Gemini</b>Understands the request, picks tools, writes the answer in the rider’s language, reads report photos</div><div class="arrow">↓</div>' +
+    '<div class="tools"><div class="box">PMPML bus timetable (GTFS)</div><div class="box">Metro stations, timings, fares</div><div class="box">Last-mile data: feeders, e-bikes</div><div class="box">Google Maps walking times</div><div class="box">Crowd counts: ticket gates and rider reports</div><div class="box">Pool matching: riders at the same station</div><div class="box">Firestore: reports, pools, shuttle requests, feedback</div></div></div>' +
+    '<details class="ai" style="margin-top:14px"><summary>Instructions and tools Gemini is given</summary><pre class="code">system: You are MetroSaathi, a Pune commute helper.\n  Reply in the rider\'s language (Marathi, Hindi or English).\n  Always plan door to door: first mile, metro, interchange, last mile.\n  Use tools for every fact. Never guess timings or fares.\n\ntools: [\n  { "name": "nearest_station", "parameters": { "place": "string" } },\n  { "name": "metro_route", "parameters": { "from_station": "string", "to_station": "string" } },\n  { "name": "last_mile_options", "parameters": { "place": "string", "time": "HH:MM",\n      "step_free": "boolean", "preference": "best | cheap | fast | pool" } },\n  { "name": "bus_route", "parameters": { "from": "string", "to": "string", "time": "HH:MM" } },\n  { "name": "crowd_forecast", "parameters": { "station": "string", "time": "HH:MM" } },\n  { "name": "match_riders", "parameters": { "station": "string", "destination": "string",\n      "time": "HH:MM", "women_only": "boolean" } },\n  { "name": "fare_check", "parameters": { "distance_km": "number", "time": "HH:MM" } },\n  { "name": "last_train_check", "parameters": { "lines": "string[]", "board_time": "HH:MM" } },\n  { "name": "analyze_report", "parameters": { "photo": "image", "voice_or_text": "string" } },\n  { "name": "route_to_authority", "parameters": { "station": "string", "issue_type": "string" } },\n  { "name": "save_report", "parameters": { "station": "string", "issue_type": "string", "severity": "string" } },\n  { "name": "request_shuttle", "parameters": { "area": "string", "time_window": "HH:MM" } }\n]</pre></details></div>';
+  h += '<div class="card"><h2>Why it matters</h2><ul class="list">' + [
+    'Pune Metro carries about 2 lakh riders a day, against a forecast of over 6 lakh. Riders blame the trip to and from the station.',
+    'Feeder buses run from 11 stations on 23 routes, but riders describe them as irregular.',
+    'After about 10:30 pm, feeder buses and many autos are gone from most stations, while trains run later.',
+    'Changing between the Pink Line and the Maha Metro lines means a ticket with two QR codes.'
+  ].map(function(t){ return '<li><div class="li" style="cursor:default">' + esc(t) + '</div></li>'; }).join('') + '</ul><p class="small muted" style="margin-top:8px">From news reports in the research guide (Times of India, ETV Bharat, Punekar News, Free Press Journal, Pune Now).</p></div>';
+  return h;
+}
+
+/* ================= Settings ================= */
+function renderPrefs(){
+  var T = L(), h = '';
+  h += '<div class="v-head"><h1>' + esc(T.prefsTitle) + '</h1></div><div class="card">';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.language) + '</span><div class="seg">' + [['en','English'],['mr','मराठी'],['hi','हिंदी']].map(function(o){ return '<button type="button" data-act="setLang" data-v="' + o[0] + '" aria-pressed="' + (S.lang === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.theme) + '</span><div class="seg">' + [['system',T.themeSystem],['light',T.themeLight],['dark',T.themeDark]].map(function(o){ return '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((prefs.theme || 'system') === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div><span class="small muted">' + esc(T.themeHint) + '</span></div>';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.textSize) + '</span><div class="seg">' + [['normal',T.sizeNormal],['large',T.sizeLarge]].map(function(o){ return '<button type="button" data-act="setSize" data-v="' + o[0] + '" aria-pressed="' + (prefs.size === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
+  h += '<div class="pref"><label class="switch"><span><b>' + esc(T.sfDefault) + '</b><br><span class="small muted">' + esc(T.stepFreeHint) + '</span></span><input type="checkbox" data-pref="sf"' + (prefs.sf ? ' checked' : '') + '></label></div>';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.places) + '</span><div class="fields">' +
+    '<div class="fld"><label for="pHome">' + esc(T.home) + '</label><select id="pHome" data-pref="home">' + placeOptions(prefs.home) + '</select></div>' +
+    '<div class="fld"><label for="pWork">' + esc(T.work) + '</label><select id="pWork" data-pref="work">' + placeOptions(prefs.work) + '</select></div></div></div>';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.contact) + '</span><span class="small muted">' + esc(T.contactHint) + '</span><div class="inline">' +
+    '<input class="inp" data-pref="contactName" placeholder="' + esc(T.contactName) + '" aria-label="' + esc(T.contactName) + '" value="' + esc(prefs.contactName) + '">' +
+    '<input class="inp" type="tel" data-pref="contactPhone" placeholder="' + esc(T.contactPhone) + '" aria-label="' + esc(T.contactPhone) + '" value="' + esc(prefs.contactPhone) + '"></div></div>';
+  h += '<div class="pref"><span class="ftitle" style="margin:0">' + esc(T.demoClock) + '</span><span class="small muted">' + esc(T.demoClockHint) + '</span><div class="inline"><input type="time" class="timepick" data-pref="clock" value="' + esc(prefs.clock || '') + '" aria-label="' + esc(T.demoClock) + '">' +
+    '<button type="button" class="btn" data-act="clockReal">' + esc(T.useReal) + '</button><span class="small muted">' + fmt(nowMin()) + '</span></div></div>';
+  h += '<div class="pref"><label class="switch"><span><b>' + esc(T.showAI) + '</b></span><input type="checkbox" data-pref="showAI"' + (prefs.showAI ? ' checked' : '') + '></label></div>';
+  h += '<div class="pref"><button type="button" class="btn btn-danger" data-act="reset" style="justify-self:start">' + esc(T.resetData) + '</button></div></div>';
+  return h;
+}
+/* ================= Crowd, transport and pooling helpers ================= */
+function coachRow(it, lang){
+  var T = I18N[lang], cl = coachLevels(it.fromStop, it.line, it.board), lv = cl.map(lvlOf);
+  var txt = Math.max.apply(null, lv) > 0 ? T.crowdTip(emptiest(cl) + 1) : T.lvl[0];
+  return '<div class="coaches" role="img" aria-label="' + esc(T.crowdTitle + ': ' + lv.map(function(l, i){ return T.coachN(i + 1) + ' ' + T.lvl[l]; }).join(', ')) + '">' + lv.map(function(l, i){ return '<span class="coach lv' + l + '" title="' + esc(T.coachN(i + 1) + ': ' + T.lvl[l]) + '"></span>'; }).join('') + '<span class="small muted">' + esc(txt) + '</span></div>';
+}
+function crowdExtra(id){
+  var T = L(), now = nowMin(), h = Math.floor(now / 60), out = '';
+  lineOf(id).forEach(function(k){
+    var cl = coachLevels(id, k, now), lv = cl.map(lvlOf);
+    out += '<p class="small" style="margin-top:10px"><b>' + esc(T.lineBadge(lname(k))) + '</b></p><div class="coaches">' + lv.map(function(l, i){ return '<span class="coach-big lv' + l + '">' + esc(T.coachN(i + 1)) + '<br>' + esc(T.lvl[l]) + '</span>'; }).join('') + '</div>';
+  });
+  if(h >= 6 && h <= 22){
+    var cur = crowdAt(id, h), best = null, bv = cur;
+    for(var x = h + 1; x <= Math.min(23, h + 3); x++){ var v = crowdAt(id, x); if(v < bv - 0.1){ bv = v; best = x; } }
+    if(best !== null) out += '<p class="small" style="margin-top:8px">' + esc(T.bestTime(fmt(best * 60))) + '</p>';
+  }
+  return out + '<p class="small muted" style="margin-top:6px">' + esc(T.crowdSource) + '</p>';
+}
+function stationTransport(id){
+  var T = L(), h = '';
+  if(CONNECT[id]) h += '<div class="card"><h2>' + esc(T.govTitle) + '</h2><ul class="list">' + CONNECT[id].map(function(c){ return '<li><div class="li" style="cursor:default">' + icon(c === 'localTrain' || c === 'railway' ? 'train' : 'bus') + '<span style="flex:1">' + esc(T.conn[c]) + '</span></div></li>'; }).join('') + '</ul></div>';
+  var rows = ['<li><div class="li" style="cursor:default"><span>' + esc(T.autoStand) + '</span></div></li>'];
+  if(SHARE_AUTO[id]) rows.push('<li><div class="li" style="cursor:default"><span>' + esc(T.shareAutoTo(SHARE_AUTO[id][S.lang === 'en' ? 0 : 1])) + '</span></div></li>');
+  if(TAXI_STANDS.indexOf(id) >= 0) rows.push('<li><div class="li" style="cursor:default"><span>' + esc(T.taxiStand) + '</span></div></li>');
+  h += '<div class="card"><h2>' + esc(T.standsTitle) + '</h2><ul class="list">' + rows.join('') + '</ul><div class="btns" style="margin-top:8px"><a class="btn" href="#fare">' + icon('rupee') + esc(T.checkFare) + '</a><button type="button" class="btn" data-act="poolNew">' + icon('users') + esc(T.qPool) + '</button><button type="button" class="btn" data-act="stReport" data-id="' + id + '" data-issue="refusal">' + icon('alert') + esc(T.reportRefusal) + '</button></div></div>';
+  return h;
+}
+function busesHtml(){
+  var T = L(), feeders = PICKABLE.filter(function(p){ return p.feeder; });
+  var h = '<div class="card"><h2>' + esc(T.busesTab) + '</h2><p class="small muted" style="margin:-4px 0 8px">' + esc(T.busesSub) + '</p><ul class="list">' + feeders.map(function(p){
+    return '<li><button type="button" data-act="nav" data-to="station-' + p.station + '"><span>' + icon('bus') + ' ' + esc(T.feederRoute(sname(p.station), pname(p), p.feeder, fmt(p.feederUntil || 1350))) + '</span>' + icon('chev') + '</button></li>';
+  }).join('') + '</ul><p class="msg" style="margin-top:10px">' + esc(T.liveBus) + '</p></div>';
+  h += '<div class="card"><h2>' + esc(T.govTitle) + '</h2><ul class="list">' + Object.keys(CONNECT).map(function(id){
+    return '<li><button type="button" data-act="nav" data-to="station-' + id + '"><span><b>' + esc(sname(id)) + '</b><span class="sub">' + esc(CONNECT[id].map(function(c){ return T.conn[c]; }).join('; ')) + '</span></span>' + icon('chev') + '</button></li>';
+  }).join('') + '</ul></div>';
+  return h;
+}
+
+/* Pool a ride */
+function poolPlace(){ return S.pool.dest ? placeById(S.pool.dest) : null; }
+function startPoolSearch(){
+  var p = poolPlace(); if(!p) return;
+  var t = S.pool.t != null ? S.pool.t : nowMin() + 5;
+  S.pool.t = t; S.pool.full = autoFare(Math.max(p.km, 1), t); S.pool.each = poolEach(S.pool.full); S.pool.phase = 'search';
+  render();
+  if(S.api){
+    apiPost('pool', {dest_id:p.id, time:hhmm(t), women_only:S.pool.women}).then(function(r){ S.pool.full = r.full; S.pool.each = r.each; S.pool.trace = r.trace; if(S.pool.phase === 'search'){ S.pool.phase = 'found'; if(S.view === 'pool') render(); } }).catch(function(){ apiDown(); S.pool.phase = 'found'; render(); });
+    return;
+  }
+  setTimeout(function(){ if(S.pool.phase === 'search'){ S.pool.phase = 'found'; if(S.view === 'pool') render(); } }, reduceMotion ? 200 : 1400);
+}
+function poolText(){
+  var T = L(), p = poolPlace(), lines = [];
+  if(prefs.contactName) lines.push(T.shareFor(prefs.contactName));
+  lines.push(T.confirmed + ': ' + sname(p.station) + ' → ' + pname(p));
+  lines.push(T.confirmedB(sname(p.station), fmt(S.pool.t)));
+  lines.push(T.poolEach + ': ₹' + S.pool.each + (S.pool.women ? ' · ' + T.womenOnly : ''));
+  return lines.join('\n');
+}
+function renderPool(){
+  var T = L(), P = S.pool, p = poolPlace(), h = '';
+  h += '<button type="button" class="back" data-act="poolBack">' + icon('back') + esc(T.back) + '</button>';
+  h += '<div class="v-head"><h1>' + esc(T.poolTitle) + '</h1><p class="lead">' + esc(T.poolSub) + '</p></div>';
+  if(P.phase === 'form' || !p){
+    var opts = '<option value="">' + esc(T.choose) + '</option>' + PICKABLE.filter(function(x){ return x.km > 0.8; }).map(function(x){ return '<option value="' + x.id + '"' + (x.id === P.dest ? ' selected' : '') + '>' + esc(pname(x)) + '</option>'; }).join('');
+    h += '<div class="card" style="display:grid;gap:14px"><label style="display:grid;gap:6px"><span class="ftitle" style="margin:0">' + esc(T.poolTo) + '</span><select class="sel" data-bind="poolDest">' + opts + '</select></label>' +
+      (p ? '<p>' + icon('pin') + ' ' + esc(T.poolFrom) + ': <b>' + esc(sname(p.station)) + '</b> · ' + esc(T.kmLbl(p.km)) + '</p>' : '') +
+      '<label class="switch"><span><b>' + esc(T.womenOnly) + '</b><br><span class="small muted">' + esc(T.womenHint) + '</span></span><input type="checkbox" data-bind="poolWomen"' + (P.women ? ' checked' : '') + '></label>' +
+      '<button type="button" class="btn btn-primary btn-big" data-act="poolFind">' + icon('users') + esc(T.findPool) + '</button></div>';
+    return h;
+  }
+  var st = sname(p.station);
+  if(P.phase === 'search'){
+    h += '<div class="card row">' + '<span class="spinner" aria-hidden="true"></span><p>' + esc(T.searching) + '</p></div>';
+    return h;
+  }
+  if(P.phase === 'found'){
+    h += '<div class="card" style="display:grid;gap:12px;border-left:5px solid var(--pool)"><div class="row between" style="flex-wrap:wrap"><h2 style="margin:0">' + esc(T.found) + '</h2><span class="pill">' + esc(T.seats(3)) + '</span></div>' +
+      (P.women ? '<span class="pill" style="justify-self:start">' + esc(T.womenOnly) + '</span>' : '') +
+      '<ul class="list">' + [T.you, T.rider(1), T.rider(2)].map(function(r){ return '<li><div class="li" style="cursor:default">' + icon('users') + '<span style="flex:1">' + esc(r) + '</span></div></li>'; }).join('') + '</ul>' +
+      '<p>' + icon('pin') + ' ' + esc(T.pickup(st, fmt(P.t))) + '</p>' +
+      '<dl class="kv"><dt>' + esc(T.poolEach) + '</dt><dd>₹' + P.each + '</dd><dt>' + esc(T.poolFull) + '</dt><dd>₹' + P.full + '</dd><dt>' + esc(T.poolSave) + '</dt><dd style="color:var(--ok)">₹' + (P.full - P.each) + '</dd></dl>' +
+      '<div class="btns"><button type="button" class="btn btn-primary" data-act="poolConfirm">' + esc(T.confirm) + '</button><button type="button" class="btn" data-act="poolCancel">' + esc(T.cancelPool) + '</button></div>' +
+      '<p class="small muted">' + esc(T.poolDemo) + '</p>' +
+      (prefs.showAI ? '<details class="ai"><summary>' + esc(T.aiSteps) + '</summary>' + traceHtml(P.trace || [
+        {fn:'match_riders', args:{station:ST[p.station][0], destination:p.en, time:hhmm(P.t), women_only:P.women}, res:{matched:2, seats_filled:'3/3', wait_min:4}},
+        {fn:'fare_check', args:{distance_km:p.km, time:hhmm(P.t)}, res:{metered_auto:P.full}},
+        {fn:'split_fare', args:{fare:P.full, riders:3}, res:{each:P.each, saved:P.full - P.each}}
+      ]) + '</details>' : '') + '</div>';
+    return h;
+  }
+  h += '<div class="card done-card"><span class="ok">' + icon('check') + '</span><h2>' + esc(T.confirmed) + '</h2><p>' + esc(T.confirmedB(st, fmt(P.t))) + '</p><p><b>' + esc(T.poolEach) + ': ₹' + P.each + '</b></p>' +
+    '<div class="btns" style="justify-content:center"><button type="button" class="btn" data-act="poolShare">' + icon('share') + esc(T.share) + '</button><button type="button" class="btn btn-primary" data-act="poolBack">' + esc(T.back) + '</button></div></div>';
+  return h;
+}
+
+/* Fair fare check */
+function fareOutHtml(){
+  var T = L(), km = S.fare.km, tm = S.fare.night ? 60 : 720;
+  var auto = autoFare(km, tm), seat = km > 8 || S.fare.night ? null : (km <= 2 ? 15 : km <= 5 ? 20 : 25);
+  var cab = Math.round((55 + km * 17) * (S.fare.night ? 1.25 : 1));
+  return '<dl class="kv" style="font-size:1.05rem"><dt>' + esc(T.meterAuto) + '</dt><dd>≈₹' + auto + '</dd>' +
+    '<dt>' + esc(T.shareSeat) + '</dt><dd>' + (seat ? '≈₹' + seat : '<span class="muted">' + esc(T.notRun) + '</span>') + '</dd>' +
+    '<dt>' + esc(T.poolShare) + '</dt><dd>≈₹' + poolEach(auto) + '</dd>' +
+    '<dt>' + esc(T.cabEst) + '</dt><dd>≈₹' + cab + '</dd></dl>';
+}
+function renderFare(){
+  var T = L(), h = '';
+  h += '<div class="v-head"><h1>' + esc(T.fareTitle) + '</h1><p class="lead">' + esc(T.fareSub) + '</p></div>';
+  h += '<div class="card" style="display:grid;gap:14px"><label style="display:grid;gap:6px"><span class="row between"><span class="ftitle" style="margin:0">' + esc(T.distance) + '</span><b id="fareKmOut">' + esc(T.kmLbl(S.fare.km)) + '</b></span><input type="range" min="0.5" max="15" step="0.5" value="' + S.fare.km + '" data-bind="fareKm" aria-label="' + esc(T.distance) + '"></label>' +
+    '<div><p class="ftitle">' + esc(T.dayNight) + '</p><div class="seg">' + [['day', T.day], ['night', T.night]].map(function(o){ return '<button type="button" data-act="fareTime" data-v="' + o[0] + '" aria-pressed="' + ((o[0] === 'night') === S.fare.night) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div id="fareOut" aria-live="polite">' + fareOutHtml() + '</div><p class="small muted">' + esc(T.fareDemo) + '</p></div>';
+  h += '<div class="card"><ul class="list">' + T.fareTips.map(function(t){ return '<li><div class="li" style="cursor:default">' + esc(t) + '</div></li>'; }).join('') + '</ul>' +
+    '<button type="button" class="btn" data-act="stReport" data-id="' + (S.report.st || 'wakad') + '" data-issue="refusal" style="margin-top:8px">' + icon('alert') + esc(T.reportRefusal) + '</button></div>';
+  return h;
+}
+
+/* Insights extras */
+function crowdInsight(){
+  var h = Math.floor(nowMin() / 60), hh = h < 6 ? 8 : h > 23 ? 18 : h;
+  var list = Object.keys(ST).map(function(id){ return {id:id, v:crowdAt(id, hh)}; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 6);
+  return '<div class="card"><h2>Crowd right now</h2><p class="small muted" style="margin:-4px 0 10px">Busiest stations at ' + fmt(hh * 60, 'en') + ' (demo model from gate counts and rider coach reports). Showing coach-by-coach crowding helps riders spread along the platform and choose quieter times.</p><ul class="hot">' +
+    list.map(function(x){ return '<li><span><b>' + esc(ST[x.id][0]) + '</b> <span class="muted">' + I18N.en.lvl[lvlOf(x.v)] + '</span></span><span>' + Math.round(x.v * 100) + '%</span><span class="bar"><i style="width:' + Math.round(x.v * 100) + '%;background:var(--aqua)"></i></span></li>'; }).join('') + '</ul></div>';
+}
+function transportMix(){
+  var rows = [['Metro + feeder bus', 38, 'var(--purple)'], ['Metro + walk', 24, 'var(--walk)'], ['Metro + shared cab or auto (pooled)', 14, 'var(--pool)'], ['Metro + metered auto', 11, 'var(--auto)'], ['PMPML bus only', 8, 'var(--bus)'], ['Metro + shared six-seater', 5, 'var(--share)']];
+  return '<div class="card"><h2>How riders finish their trips</h2><p class="small muted" style="margin:-4px 0 10px">Share of chosen plans by first and last mile (demo). Pooled rides and buses show where cheaper public and shared options can replace solo autos.</p><ul class="hot">' +
+    rows.map(function(r){ return '<li><span>' + r[0] + '</span><span>' + r[1] + '%</span><span class="bar"><i style="width:' + (r[1] / 38 * 100) + '%;background:' + r[2] + '"></i></span></li>'; }).join('') + '</ul></div>';
+}
+
+/* ================= Router ================= */
+var VIEWS = {home:renderHome, plan:renderPlan, routes:renderRoutes, trip:renderTrip, live:renderLive, lines:renderLines, station:null, report:renderReport, insights:renderInsights, prefs:renderPrefs, pool:renderPool, fare:renderFare};
+var NAV_OF = {home:'home', plan:'plan', routes:'plan', trip:'plan', live:'plan', lines:'lines', station:'lines', report:'report', insights:'insights', pool:'home', fare:'home'};
+var currentArg = null;
+function parseHash(){
+  var h = location.hash.replace(/^#/, '') || 'home', name = h, arg = null;
+  if(h.indexOf('station-') === 0){ name = 'station'; arg = h.slice(8); }
+  if(!(name in VIEWS)) name = 'home';
+  if(name === 'routes' && !S.options) name = 'plan';
+  if((name === 'trip' || name === 'live') && !S.trip) name = S.options ? 'routes' : 'plan';
+  return {name:name, arg:arg};
+}
+function render(){
+  var r = parseHash();
+  S.view = r.name; currentArg = r.arg;
+  $$('.view').forEach(function(v){ v.hidden = v.id !== 'v-' + r.name; });
+  var el = $('#v-' + r.name);
+  el.innerHTML = r.name === 'station' ? renderStation(r.arg) : VIEWS[r.name]();
+  if(r.name === 'insights' && S.api) loadApiInsights();
+  var nav = NAV_OF[r.name];
+  $$('.tabbar a').forEach(function(a){ if(a.getAttribute('data-nav') === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  var titles = {pool:L().poolTitle, fare:L().fareTitle, home:'MetroSaathi', plan:L().planTitle, routes:L().routesTitle, trip:L().routesTitle, live:L().liveTitle, lines:L().linesTitle, station:ST[r.arg] ? sname(r.arg) : L().linesTitle, report:L().reportTitle, insights:'Insights', prefs:L().prefsTitle};
+  document.title = (titles[r.name] || 'MetroSaathi') + ' – MetroSaathi';
+}
+var lastName = null;
+function onRoute(){ var r = parseHash(); var changed = r.name + (r.arg || '') !== lastName; lastName = r.name + (r.arg || ''); render(); if(changed) window.scrollTo(0, 0); }
+function go(name){ if(location.hash === '#' + name) onRoute(); else location.hash = name; }
+window.addEventListener('hashchange', onRoute);
+
+/* ================= Language ================= */
+function setLang(l, silent){
+  S.lang = l; prefs.lang = l; store('prefs', prefs);
+  $('#main').setAttribute('lang', l);
+  $$('.langs button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l); });
+  var T = L();
+  $$('[data-i18n]').forEach(function(el){ el.textContent = T[el.getAttribute('data-i18n')]; });
+  $$('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', T[el.getAttribute('data-i18n-aria')]); });
+  updateThemeBtn();
+  if(!silent) render();
+}
+$$('.langs button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+
+/* ================= Light / dark mode ================= */
+var hostTheme = document.documentElement.getAttribute('data-theme');
+var darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function effectiveTheme(){
+  var a = document.documentElement.getAttribute('data-theme');
+  if(a === 'dark' || a === 'light') return a;
+  return darkMQ && darkMQ.matches ? 'dark' : 'light';
+}
+function applyTheme(){
+  var t = prefs.theme || 'system', root = document.documentElement;
+  if(t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+  else if(hostTheme) root.setAttribute('data-theme', hostTheme);
+  else root.removeAttribute('data-theme');
+  updateThemeBtn();
+}
+function updateThemeBtn(){
+  var b = $('#themeBtn'); if(!b) return;
+  var dark = effectiveTheme() === 'dark', T = L();
+  b.innerHTML = icon(dark ? 'sun' : 'moon');
+  var label = T.theme + ': ' + (dark ? T.themeDark : T.themeLight);
+  b.setAttribute('aria-label', label); b.setAttribute('title', label);
+}
+if(darkMQ){
+  var onSystemChange = function(){ if((prefs.theme || 'system') === 'system') updateThemeBtn(); };
+  if(darkMQ.addEventListener) darkMQ.addEventListener('change', onSystemChange); else if(darkMQ.addListener) darkMQ.addListener(onSystemChange);
+}
+
+/* ================= Voice, speech, share, toast ================= */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+var VOICE = {en:'en-IN', mr:'mr-IN', hi:'hi-IN'};
+function startVoice(target, btn){
+  var T = L();
+  if(!SR){ toast(T.micNA); return; }
+  try{
+    if(rec){ rec.stop(); return; }
+    rec = new SR(); rec.lang = VOICE[S.lang]; rec.interimResults = false;
+    rec.onstart = function(){ if(btn) btn.classList.add('live'); toast(T.listening); };
+    rec.onresult = function(ev){
+      var txt = ev.results[0][0].transcript;
+      if(target === 'note'){ S.report.note = (S.report.note ? S.report.note + ' ' : '') + txt; render(); }
+      else handleAsk(txt);
+    };
+    rec.onerror = function(){ toast(T.micNA); };
+    rec.onend = function(){ if(btn) btn.classList.remove('live'); rec = null; };
+    rec.start();
+  }catch(e){ rec = null; toast(T.micNA); }
+}
+function speak(text, lang){
+  try{
+    if(!window.speechSynthesis) throw 0;
+    var u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang]; u.rate = (S.trip && S.trip.sf) ? 0.85 : 1;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  }catch(e){ toast(L().ttsNA); }
+}
+var dlg = $('#shareDlg');
+function openShare(text, lang){
+  var T = I18N[lang || S.lang];
+  $('#shareTitle').textContent = T.shareTitle; $('#copyBtn').textContent = T.copy; $('#closeDlg').textContent = T.close;
+  $('#shareText').value = text;
+  try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open', ''); }
+}
+$('#closeDlg').addEventListener('click', function(){ try{ dlg.close(); }catch(e){ dlg.removeAttribute('open'); } });
+$('#copyBtn').addEventListener('click', function(){
+  var ta = $('#shareText'); ta.select(); var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(function(){ toast(L().copied); }, function(){ if(ok) toast(L().copied); }); }
+  else if(ok) toast(L().copied);
+});
+var toastTimer;
+function toast(msg){ var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 2800); }
+
+/* ================= Events ================= */
+document.addEventListener('submit', function(e){
+  var f = e.target.closest('[data-form="ask"]'); if(!f) return;
+  e.preventDefault(); var q = f.q.value; f.q.value = ''; handleAsk(q);
+});
+document.addEventListener('input', function(e){
+  var b = e.target.getAttribute && e.target.getAttribute('data-bind'); if(!b) return;
+  if(b === 'fromText' || b === 'toText' || b === 'time') S.plan[b] = e.target.value;
+  if(b === 'rNote') S.report.note = e.target.value;
+  if(b === 'fareKm'){ S.fare.km = +e.target.value; var o = $('#fareOut'); if(o) o.innerHTML = fareOutHtml(); var k = $('#fareKmOut'); if(k) k.textContent = L().kmLbl(S.fare.km); }
+});
+document.addEventListener('change', function(e){
+  var el = e.target, b = el.getAttribute && el.getAttribute('data-bind'), pk = el.getAttribute && el.getAttribute('data-pref');
+  if(b === 'sf') S.plan.sf = el.checked;
+  if(b === 'boardSt'){ S.boardSt = el.value; render(); }
+  if(b === 'rSt') S.report.st = el.value;
+  if(b === 'poolDest'){ S.pool.dest = el.value; render(); }
+  if(b === 'poolWomen') S.pool.women = el.checked;
+  if(b === 'photo'){
+    var f = el.files && el.files[0]; if(!f) return;
+    var r = new FileReader(); r.onload = function(){ S.report.photo = r.result; render(); }; r.readAsDataURL(f);
+  }
+  if(pk){
+    prefs[pk] = el.type === 'checkbox' ? el.checked : (el.value || (pk === 'clock' ? null : el.value));
+    if(pk === 'home' || pk === 'work') prefs[pk] = el.value || null;
+    if(pk === 'sf') S.plan.sf = prefs.sf;
+    store('prefs', prefs); toast(L().prefSaved);
+    if(pk === 'clock' || pk === 'showAI') render();
+  }
+});
+document.addEventListener('click', function(e){
+  var a = e.target.closest('[data-act]'); if(!a) return;
+  var act = a.getAttribute('data-act'), T = L();
+  switch(act){
+    case 'nav': go(a.getAttribute('data-to')); break;
+    case 'example': handleAsk(a.getAttribute('data-q')); break;
+    case 'mic': startVoice(a.getAttribute('data-target'), a); break;
+    case 'swap': var x = S.plan.fromText; S.plan.fromText = S.plan.toText; S.plan.toText = x; render(); break;
+    case 'when': S.plan.when = a.getAttribute('data-v'); if(S.plan.when !== 'now' && !S.plan.time) S.plan.time = hhmm(nowMin()); render(); break;
+    case 'find': doFind(); break;
+    case 'fillPlace':
+      var p = placeById(a.getAttribute('data-id')), tgt = S.fillTarget || (S.plan.fromText ? 'toText' : 'fromText');
+      S.plan[tgt] = pname(p); S.fillTarget = tgt === 'fromText' ? 'toText' : null; S.plan.msg = null;
+      if(S.plan.fromText && S.plan.toText) doFind(); else render();
+      break;
+    case 'pickRoute': var ri = +a.getAttribute('data-i'); S.trip = {p:S.options[ri], from:S.ctx.from, to:S.ctx.to, lang:S.ctx.lang, by:S.ctx.by, t:S.ctx.t, sf:S.ctx.sf, q:S.ctx.q, serverTrace:S.ctx.trace, reply:ri === 0 ? S.ctx.reply : null, mode:S.ctx.mode}; go('trip'); break;
+    case 'start': S.live = {step:0, fb:null}; go('live'); break;
+    case 'save':
+      if(!savedTrips.some(function(s){ return s.from === S.trip.from.id && s.to === S.trip.to.id; })){ savedTrips.unshift({from:S.trip.from.id, to:S.trip.to.id, sf:S.trip.sf}); savedTrips = savedTrips.slice(0, 6); store('saved', savedTrips); }
+      toast(I18N[S.trip.lang].savedOk); render(); break;
+    case 'share': openShare(planText(S.trip, false), S.trip.lang); break;
+    case 'shareLive': openShare(planText(S.trip, true), S.trip.lang); break;
+    case 'listen': speak(summaryText(S.trip) + ' ' + S.trip.p.items.filter(function(it){ return it.leg; }).map(function(it){ return legText(it, S.trip.lang); }).join('. '), S.trip.lang); break;
+    case 'reportTrip': var rt = S.trip.p.route; S.report.st = rt.length ? rt[rt.length-1].to : S.trip.to.station; S.report.result = null; go('report'); break;
+    case 'shuttle':
+      var area = (S.trip.from.shuttle && S.trip.from.km > 1) ? S.trip.from : S.trip.to;
+      var tt = area === S.trip.from ? S.trip.p.depart : S.trip.p.arrive;
+      shuttleVotes.push({area:area.id, w:Math.floor(mod(tt) / 30) * 30, n:1}); store('shuttle', shuttleVotes);
+      S.trip.shuttled = true; toast(I18N[S.trip.lang].shuttleThanks); render(); break;
+    case 'liveStep': S.live.step = Math.max(0, S.live.step + (+a.getAttribute('data-d'))); render(); window.scrollTo(0, 0); break;
+    case 'fb': var v = a.getAttribute('data-v'); S.live.fb = v; metrics[v]++; store('metrics', metrics); render(); break;
+    case 'lineTab': S.linesTab = a.getAttribute('data-v'); render(); break;
+    case 'stPlan':
+      var sp = placeById('st_' + a.getAttribute('data-id'));
+      if(a.getAttribute('data-dir') === 'from'){ S.plan.fromText = pname(sp); S.fillTarget = 'toText'; } else { S.plan.toText = pname(sp); S.fillTarget = 'fromText'; }
+      S.plan.msg = null; go('plan'); break;
+    case 'stReport': S.report.st = a.getAttribute('data-id'); S.report.result = null; S.report.issue = a.getAttribute('data-issue') || null; go('report'); break;
+    case 'goSaved':
+      var hp = placeById(prefs.home), wp = placeById(prefs.work);
+      if(a.getAttribute('data-which') === 'home') runPlan(wp, hp, nowMin(), false, prefs.sf, S.lang, pname(wp) + ' → ' + pname(hp));
+      else runPlan(hp, wp, nowMin(), false, prefs.sf, S.lang, pname(hp) + ' → ' + pname(wp));
+      break;
+    case 'openTrip':
+      var list = a.getAttribute('data-kind') === 'saved' ? savedTrips : recent, r = list[+a.getAttribute('data-i')];
+      var fp = placeById(r.from), tp = placeById(r.to);
+      S.plan.when = 'now'; runPlan(fp, tp, nowMin(), false, !!r.sf || prefs.sf, S.lang, pname(fp) + ' → ' + pname(tp)); break;
+    case 'toggleSF': prefs.sf = !prefs.sf; S.plan.sf = prefs.sf; store('prefs', prefs); toast(prefs.sf ? T.stepFreeOn : T.stepFreeOff); render(); break;
+    case 'safeRide':
+      S.plan.when = 'now'; S.plan.msg = null;
+      if(prefs.home){ S.plan.toText = pname(placeById(prefs.home)); S.plan.fromText = ''; S.fillTarget = 'fromText'; go('plan'); }
+      else go('prefs');
+      break;
+    case 'issue': var iv = a.getAttribute('data-v'); S.report.issue = S.report.issue === iv ? null : iv; render(); break;
+    case 'rmPhoto': S.report.photo = null; render(); break;
+    case 'crowdRep': S.live.crowdDone = true; metrics.crowd = (metrics.crowd || 0) + 1; store('metrics', metrics); render(); break;
+    case 'poolNew': S.pool = {dest:'', women:false, phase:'form', t:null, fromTrip:false}; go('pool'); break;
+    case 'poolFromTrip': S.pool = {dest:S.trip.to.id, women:false, phase:'form', t:S.trip.p.arrive, fromTrip:true}; go('pool'); startPoolSearch(); break;
+    case 'poolFind': if(!S.pool.dest){ toast(T.pickDest); break; } startPoolSearch(); break;
+    case 'poolConfirm': S.pool.phase = 'done'; metrics.pool = (metrics.pool || 0) + 1; metrics.saved = (metrics.saved || 0) + (S.pool.full - S.pool.each); store('metrics', metrics); render(); break;
+    case 'poolCancel': S.pool.phase = 'form'; render(); break;
+    case 'poolShare': openShare(poolText(), S.lang); break;
+    case 'poolBack': if(S.pool.fromTrip && S.trip) go('trip'); else go('home'); break;
+    case 'fareTime': S.fare.night = a.getAttribute('data-v') === 'night'; render(); break;
+    case 'sendReport': sendReport(); break;
+    case 'newReport': S.report = {st:S.report.st, issue:null, photo:null, note:'', result:null}; S.freshHot = null; render(); break;
+    case 'setLang': setLang(a.getAttribute('data-v')); break;
+    case 'toggleTheme':
+      prefs.theme = effectiveTheme() === 'dark' ? 'light' : 'dark'; store('prefs', prefs); applyTheme();
+      toast(T.themeSet(prefs.theme === 'dark' ? T.themeDark : T.themeLight)); if(S.view === 'prefs') render(); break;
+    case 'setTheme': prefs.theme = a.getAttribute('data-v'); store('prefs', prefs); applyTheme(); render(); break;
+    case 'setSize': prefs.size = a.getAttribute('data-v'); store('prefs', prefs); document.documentElement.setAttribute('data-size', prefs.size); render(); break;
+    case 'clockReal': prefs.clock = null; store('prefs', prefs); render(); break;
+    case 'reset':
+      try{ ['prefs','recent','saved','reports','shuttle','metrics'].forEach(function(k){ localStorage.removeItem('ms:' + k); }); }catch(err){}
+      prefs = {lang:S.lang, size:'normal', sf:false, home:null, work:null, contactName:'', contactPhone:'', clock:null, showAI:true, theme:prefs.theme || 'system'};
+      recent = []; savedTrips = []; myReports = []; shuttleVotes = []; metrics = {trips:0, en:0, mr:0, hi:0, late:0, sf:0, yes:0, no:0, reports:0, pool:0, saved:0, crowd:0};
+      document.documentElement.setAttribute('data-size', 'normal'); toast(T.resetDone); render(); break;
+  }
+});
+
+/* ================= Backend API (used when the app is served by the MetroSaathi server) ================= */
+S.api = false; S.apiMode = null;
+function apiPost(path, body){
+  return fetch('api/' + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+function apiDown(){ S.api = false; showApiBadge(); toast('Server not reachable. Using the offline demo engine.'); }
+function showApiBadge(){
+  var b = $('#apiBadge'); if(!b) return;
+  b.textContent = S.api ? (S.apiMode === 'gemini' ? '· Live: Gemini' : '· Live API (demo mode, no Gemini key)') : '· Offline demo';
+}
+function checkApi(){
+  if(location.protocol === 'file:'){ showApiBadge(); return; }
+  var done = false, timer = setTimeout(function(){ if(!done){ done = true; showApiBadge(); } }, 2500);
+  fetch('api/health').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if(done) return; done = true; clearTimeout(timer);
+    if(j && j.ok){ S.api = true; S.apiMode = j.mode; }
+    showApiBadge();
+  }).catch(function(){ if(!done){ done = true; clearTimeout(timer); showApiBadge(); } });
+}
+function hydratePlan(o){
+  o.items.forEach(function(it){ if(it.p) it.p = placeById(it.p); if(it.toPlace) it.toPlace = placeById(it.toPlace); if(!it.alts) it.alts = []; });
+  return o;
+}
+function apiAsk(q, lang){
+  var T = I18N[lang];
+  apiPost('ask', {q:q, now:hhmm(nowMin()), step_free:!!prefs.sf, pending:S.pending ? S.pending.id : null}).then(function(r){
+    if(r.status === 'need_more'){
+      var one = r.pending ? placeById(r.pending) : null; S.pending = one; S.plan.when = 'now';
+      S.plan.msg = r.reply || (one ? T.askOther(pname(one, lang)) : T.notFound); S.plan.msgWarn = false; S.plan.pick = true;
+      if(one){ S.plan.fromText = pname(one, lang); S.plan.toText = ''; S.fillTarget = 'toText'; } else S.fillTarget = S.plan.fromText ? 'toText' : 'fromText';
+      if(S.view === 'plan') render(); else go('plan');
+      return;
+    }
+    S.pending = null;
+    var from = placeById(r.from), to = placeById(r.to);
+    if(r.status === 'same_station'){ S.plan.msg = r.reply || T.same; S.plan.msgWarn = true; S.plan.pick = false; S.plan.fromText = pname(from, lang); S.plan.toText = pname(to, lang); go('plan'); render(); return; }
+    S.plan.when = r.by ? 'by' : (Math.abs(mod(r.t - nowMin())) <= 1 ? 'now' : 'at'); S.plan.time = hhmm(r.t);
+    runPlan(from, to, r.t, r.by, r.sf, lang, q, r);
+  }).catch(function(){ apiDown(); handleAsk(q); });
+}
+function loadApiInsights(){
+  fetch('api/insights').then(function(r){ return r.json(); }).then(function(j){
+    var el = $('#apiIns'); if(!el) return;
+    var m = j.metrics || {}, rows = [['Trips planned', m.trips || 0], ['Follow-up questions', m.questions || 0], ['Marathi', m.lang_mr || 0], ['Hindi', m.lang_hi || 0], ['English', m.lang_en || 0], ['Problem reports', m.reports || 0], ['Pooled rides', m.pools || 0], ['Saved by pooling', '₹' + (m.pool_saved || 0)]];
+    el.innerHTML = '<div class="card"><h2>Live from the server</h2><p class="small muted" style="margin:-4px 0 10px">Real counts recorded by the MetroSaathi API (' + esc(j.mode === 'gemini' ? 'Gemini' : 'demo mode') + ').</p><div class="kpis">' + rows.map(function(x){ return '<div class="kpi"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div></div>';
+  }).catch(function(){});
+}
+
+/* ================= Start ================= */
+document.documentElement.setAttribute('data-size', prefs.size || 'normal');
+applyTheme();
+setLang(S.lang, true);
+lastName = null;
+onRoute();
+checkApi();
+})();
+</script>
+</body>
+</html>

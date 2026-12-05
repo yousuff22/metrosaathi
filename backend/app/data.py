@@ -96,3 +96,23 @@ def search_places(query: str, limit: int = 5) -> list[dict]:
         if len(hits) >= limit:
             break
     return hits
+
+
+def guide(sid: str) -> dict | None:
+    """Floors, walkway and bus stop for stations with several buildings or levels."""
+    return D().get("guides", {}).get(sid)
+
+
+def site_for(sid: str, line: str) -> dict | None:
+    """The building of a guided station that serves this line."""
+    g = guide(sid)
+    return next((x for x in g["sites"] if line in x["lines"]), None) if g else None
+
+
+def walk_minutes(sid: str, from_line: str, to_line: str) -> int:
+    """Extra minutes to walk between two buildings of one station when changing lines."""
+    g = guide(sid)
+    a, b = site_for(sid, from_line), site_for(sid, to_line)
+    if not g or not a or not b or a["id"] == b["id"] or not g.get("walkway"):
+        return 0
+    return int(g["walkway"].get("min", 0))

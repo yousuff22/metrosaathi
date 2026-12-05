@@ -33,7 +33,7 @@ Pune Metro carried about 1.96 lakh riders a day by December 2025, against a fore
 - **Cab and auto pooling:** split one fare with 2 riders going the same way, with a women-only option.
 - **PMPML and government transport:** feeder routes, a bus-only option, live bus tracking in Google Maps, MSRTC bus stands, suburban railway stations and the airport feeder.
 - **Local autos and shared rickshaws:** auto stands, shared six-seater autos, cab pick-up points and a fair fare check.
-- **Any address, with a map:** type a real address (autocomplete from OpenStreetMap) or just say it; the trip is planned from the nearest metro stations and drawn on a map with the metro stops, auto/taxi stands and bus stops.
+- **Any address, with a map:** tap "Use my location" or type a real address (autocomplete from OpenStreetMap) or just say it; the trip is planned from the nearest metro stations and drawn on a map with the metro stops, auto/taxi stands and bus stops.
 - **Late-night mode and step-free routes**, a step-by-step trip guide, trip sharing and a 112 button.
 - **Report a problem** with a photo, voice or text in any language; it is sorted, written up in English and Marathi, and routed to Maha Metro, PMRDA, PMPML, the city corporation, or the RTO and traffic police.
 

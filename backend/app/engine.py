@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from .data import D, lines_of
+from .data import walk_minutes, D, lines_of
 
 PEAK = ((480, 660), (1050, 1200))
 
@@ -194,7 +194,7 @@ def build(frm: dict, to: dict, t0: int, sf: bool, policy: str) -> dict:
         if i < len(route) - 1:
             items.append({"n": "change", "st": r["to"], "t": t,
                           "twoOp": lines[route[i + 1]["line"]]["op"] != L["op"]})
-            t += 5
+            t += 5 + walk_minutes(r["to"], r["line"], route[i + 1]["line"])
         else:
             items.append({"n": "station", "st": r["to"], "t": t})
     fare += fare_maha(maha_stops) + fare_pink(pink_stops)

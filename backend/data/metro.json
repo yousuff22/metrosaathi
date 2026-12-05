@@ -63,8 +63,8 @@
   "civilcourt": {
    "en": "Civil Court",
    "mr": "सिव्हिल कोर्ट",
-   "lat": 18.5282,
-   "lng": 73.8554
+   "lat": 18.52691,
+   "lng": 73.8578
   },
   "budhwar": {
    "en": "Budhwar Peth",
@@ -715,5 +715,200 @@
   "pcmc": [
    "pmpmlHub"
   ]
+ },
+ "guides": {
+  "civilcourt": {
+   "title": {
+    "en": "Civil Court interchange",
+    "mr": "सिव्हिल कोर्ट इंटरचेंज",
+    "hi": "सिविल कोर्ट इंटरचेंज"
+   },
+   "sites": [
+    {
+     "id": "main",
+     "lat": 18.52691,
+     "lng": 73.8578,
+     "lines": [
+      "purple",
+      "aqua"
+     ],
+     "name": {
+      "en": "District Court (Civil Court) main station",
+      "mr": "जिल्हा न्यायालय (सिव्हिल कोर्ट) मुख्य स्थानक",
+      "hi": "जिला न्यायालय (सिविल कोर्ट) मुख्य स्टेशन"
+     },
+     "floors": [
+      {
+       "level": "2",
+       "text": {
+        "en": "Aqua Line platform",
+        "mr": "अ‍ॅक्वा लाईन प्लॅटफॉर्म",
+        "hi": "एक्वा लाइन प्लेटफ़ॉर्म"
+       }
+      },
+      {
+       "level": "1",
+       "text": {
+        "en": "Ticket scanning and entry",
+        "mr": "तिकीट स्कॅनिंग आणि प्रवेश",
+        "hi": "टिकट स्कैनिंग और प्रवेश"
+       }
+      },
+      {
+       "level": "-1",
+       "text": {
+        "en": "Purple Line platform (underground)",
+        "mr": "पर्पल लाईन प्लॅटफॉर्म (भूमिगत)",
+        "hi": "पर्पल लाइन प्लेटफ़ॉर्म (भूमिगत)"
+       }
+      }
+     ]
+    },
+    {
+     "id": "pink",
+     "lat": 18.52838,
+     "lng": 73.856,
+     "lines": [
+      "pink"
+     ],
+     "name": {
+      "en": "District Court Pink Line station",
+      "mr": "जिल्हा न्यायालय पिंक लाईन स्थानक",
+      "hi": "जिला न्यायालय पिंक लाइन स्टेशन"
+     },
+     "floors": [
+      {
+       "level": "2",
+       "text": {
+        "en": "Pink Line boarding",
+        "mr": "पिंक लाईन प्लॅटफॉर्म (गाडीत चढणे)",
+        "hi": "पिंक लाइन प्लेटफ़ॉर्म (ट्रेन में चढ़ना)"
+       }
+      },
+      {
+       "level": "1",
+       "text": {
+        "en": "Ticket scanning",
+        "mr": "तिकीट स्कॅनिंग",
+        "hi": "टिकट स्कैनिंग"
+       }
+      }
+     ]
+    }
+   ],
+   "walkway": {
+    "from": "pink",
+    "to": "main",
+    "min": 5,
+    "path": [
+     [
+      18.52838,
+      73.856
+     ],
+     [
+      18.528,
+      73.8564
+     ],
+     [
+      18.5276,
+      73.857
+     ],
+     [
+      18.52725,
+      73.8575
+     ],
+     [
+      18.52691,
+      73.8578
+     ]
+    ],
+    "text": {
+     "en": "Covered walkway (skywalk) between the two stations, about 5 minutes on foot.",
+     "mr": "दोन स्थानकांना जोडणारा आच्छादित पादचारी पूल, चालत सुमारे ५ मिनिटे.",
+     "hi": "दोनों स्टेशनों को जोड़ने वाला ढका हुआ पैदल पुल, पैदल लगभग 5 मिनट।"
+    }
+   },
+   "tips": [
+    {
+     "en": "Pink to Purple or Aqua: take the walkway to the main station and scan your ticket on level 1. For Aqua go up to level 2, for Purple go down to level -1.",
+     "mr": "पिंक ते पर्पल किंवा अ‍ॅक्वा: पादचारी पुलाने मुख्य स्थानकात जा आणि पातळी १ वर तिकीट स्कॅन करा. अ‍ॅक्वासाठी पातळी २ वर जा, पर्पलसाठी पातळी -१ वर उतरा.",
+     "hi": "पिंक से पर्पल या एक्वा: पैदल पुल से मुख्य स्टेशन जाएँ और लेवल 1 पर टिकट स्कैन करें। एक्वा के लिए लेवल 2 पर जाएँ, पर्पल के लिए लेवल -1 पर उतरें।"
+    },
+    {
+     "en": "Purple to Aqua: both are inside the main station. Purple is on level -1 and Aqua on level 2.",
+     "mr": "पर्पल ते अ‍ॅक्वा: दोन्ही मुख्य स्थानकातच आहेत. पर्पल पातळी -१ वर आणि अ‍ॅक्वा पातळी २ वर.",
+     "hi": "पर्पल से एक्वा: दोनों मुख्य स्टेशन के अंदर हैं। पर्पल लेवल -1 पर और एक्वा लेवल 2 पर।"
+    }
+   ],
+   "bus_stops": [
+    {
+     "lat": 18.52694,
+     "lng": 73.85567,
+     "name": {
+      "en": "Bus stop near District Court station",
+      "mr": "जिल्हा न्यायालय स्थानकाजवळील बस थांबा",
+      "hi": "जिला न्यायालय स्टेशन के पास बस स्टॉप"
+     }
+    }
+   ]
+  },
+  "ramwadi": {
+   "title": {
+    "en": "Ramwadi station",
+    "mr": "रामवाडी स्थानक",
+    "hi": "रामवाड़ी स्टेशन"
+   },
+   "sites": [
+    {
+     "id": "main",
+     "lat": 18.5495,
+     "lng": 73.915,
+     "lines": [
+      "aqua"
+     ],
+     "name": {
+      "en": "Ramwadi station",
+      "mr": "रामवाडी स्थानक",
+      "hi": "रामवाड़ी स्टेशन"
+     },
+     "floors": [
+      {
+       "level": "2",
+       "text": {
+        "en": "Aqua Line platform",
+        "mr": "अ‍ॅक्वा लाईन प्लॅटफॉर्म",
+        "hi": "एक्वा लाइन प्लेटफ़ॉर्म"
+       }
+      },
+      {
+       "level": "1",
+       "text": {
+        "en": "Ticket scanning and entry",
+        "mr": "तिकीट स्कॅनिंग आणि प्रवेश",
+        "hi": "टिकट स्कैनिंग और प्रवेश"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "icon": "🚌",
+     "text": {
+      "en": "Bus stops are on Nagar Road right beside the station, near Ambedkar School Road.",
+      "mr": "बस थांबे स्थानकाच्या अगदी बाजूला नगर रोडवर, आंबेडकर स्कूल रोडजवळ आहेत.",
+      "hi": "बस स्टॉप स्टेशन के ठीक बगल में नगर रोड पर, आंबेडकर स्कूल रोड के पास हैं।"
+     }
+    },
+    {
+     "icon": "🛺",
+     "text": {
+      "en": "The auto stand is in the open area on the other side of Nagar Road, across from the station.",
+      "mr": "रिक्षा थांबा नगर रोडच्या पलीकडे, स्थानकासमोरील मोकळ्या जागेत आहे.",
+      "hi": "ऑटो स्टैंड नगर रोड के दूसरी तरफ, स्टेशन के सामने खुली जगह में है।"
+     }
+    }
+   ]
+  }
  }
 }

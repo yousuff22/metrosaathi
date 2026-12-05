@@ -10,7 +10,7 @@ def test_blue_ridge_to_kothrud_arrive_by_seven():
     opts = plan("blueridge", "kothrud", 19 * 60, by=True)
     best = opts[0]
     assert best["label"] == "optBest"
-    assert (best["total"], best["fare"], engine.hhmm(best["depart"])) == (84, 75, "17:31")
+    assert (best["total"], best["fare"], engine.hhmm(best["depart"])) == (89, 75, "17:26")  # includes the 5 min walkway at District Court
     assert best["arrive"] <= 19 * 60
     legs = [i["leg"] for i in best["items"] if "leg" in i]
     assert legs == ["feeder", "metro", "metro", "feeder"]

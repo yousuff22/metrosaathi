@@ -35,6 +35,9 @@ How to work:
    Use step_free true for wheelchairs, elderly riders, prams or lifts{sf_hint}.
 3. Call plan_trip once. It returns up to five options with real times and fares.
 4. Call crowd_forecast for the first metro station when crowding helps the rider.
+   When the trip changes lines at Civil Court (District Court) or uses Ramwadi, call station_info for it
+   and use its station_layout: say which level to go to, the walkway between the two District Court
+   stations, and the bus stop or auto stand.
 5. Answer in the SAME language and script as the rider. Lead with the recommended
    option: when to leave, each leg in order, the total time and fare. Mention the
    two-QR-code change at Civil Court, late-night or last-train warnings, and the
@@ -188,6 +191,7 @@ def station_info(sid: str, now: int) -> dict:
         "shared_autos_to": d["share_auto"].get(sid, [None])[0],
         "taxi_stand": sid in d["taxi_stands"],
         "connections": d["connect"].get(sid, []),
+        **({"station_layout": geo.guide_summary(sid)} if geo.guide(sid) else {}),
     }
 
 

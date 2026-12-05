@@ -118,10 +118,28 @@ def plan(body: PlanIn) -> dict:
     return res
 
 
+@app.get("/api/guide/{sid}")
+def station_guide(sid: str) -> dict:
+    """Floors, walkway and bus stop for stations with several buildings or levels (Civil Court)."""
+    g = geo.guide(sid)
+    if not g:
+        raise HTTPException(404, "No guide for this station")
+    return {"id": sid, "name": station_name(sid), **g}
+
+
 @app.get("/api/geocode")
 def geocode(q: str = Query(..., min_length=3, max_length=120)) -> dict:
     """Address suggestions in Pune (OpenStreetMap)."""
     return {"results": geo.geocode(q)}
+
+
+@app.get("/api/reverse")
+def reverse(lat: float = Query(..., ge=-90, le=90), lng: float = Query(..., ge=-180, le=180)) -> dict:
+    """Name a GPS point (the rider's current location). 422 if it is outside the Pune area."""
+    if not geo.inside_pune(lat, lng):
+        raise HTTPException(422, "Your location is outside the Pune area MetroSaathi covers.")
+    found = geo.reverse(lat, lng) or {"label": "My current location", "full": "", "lat": round(lat, 5), "lng": round(lng, 5)}
+    return {"place": found}
 
 
 @app.get("/api/nearby")

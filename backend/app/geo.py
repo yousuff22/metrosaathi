@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 
-from .data import D, lines_of, station_name
+from .data import D, guide, lines_of, site_for, station_name
 
 log = logging.getLogger("metrosaathi.geo")
 
@@ -121,6 +121,31 @@ def geocode(query: str, limit: int = 5) -> list[dict]:
     return _store(key, out)
 
 
+def reverse(lat: float, lng: float) -> dict | None:
+    """A readable label for a GPS point, e.g. the rider's current location."""
+    key = f"r:{lat:.4f},{lng:.4f}"
+    hit = _cached(key, 3600)
+    if hit is not None:
+        return hit
+    with _lock:
+        wait = 1.05 - (time.time() - _last_call[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = httpx.get(NOMINATIM.replace("/search", "/reverse"), headers=UA, timeout=8, params={
+                "lat": lat, "lon": lng, "format": "jsonv2", "zoom": 17, "addressdetails": 1, "accept-language": "en"})
+            r.raise_for_status()
+            item = r.json()
+        except Exception as exc:
+            log.warning("Reverse lookup failed: %s", exc)
+            return None
+        finally:
+            _last_call[0] = time.time()
+    if "error" in item:
+        return None
+    return _store(key, {"label": _short(item), "full": item.get("display_name", ""), "lat": round(lat, 5), "lng": round(lng, 5)})
+
+
 def custom_place(label: str, lat: float, lng: float) -> dict:
     """A place for any address: nearest station and the distance to it."""
     if not inside_pune(lat, lng):
@@ -152,19 +177,47 @@ def station_facts(sid: str) -> list[str]:
     return facts
 
 
+def guide_summary(sid: str) -> dict | None:
+    """The guide as short English facts for Gemini (floors, walkway, tips, bus stop)."""
+    g = guide(sid)
+    if not g:
+        return None
+    return {
+        "buildings": [{"name": x["name"]["en"], "lines": x["lines"],
+                       "floors": [f"Level {f['level']}: {f['text']['en']}" for f in x["floors"]]} for x in g["sites"]],
+        **({"walkway": g["walkway"]["text"]["en"]} if g.get("walkway") else {}),
+        "how_to_change": [t["en"] for t in g.get("tips", [])],
+        "bus_stops": [b["name"]["en"] for b in g.get("bus_stops", [])],
+        "notes": [n["text"]["en"] for n in g.get("notes", [])],
+    }
+
+
+def site_coords(sid: str, line: str | None) -> tuple[float, float]:
+    """Where a line's platform really is: its own building at stations with several (District Court)."""
+    site = site_for(sid, line) if line else None
+    return (site["lat"], site["lng"]) if site else coords(sid)
+
+
 def option_map(option: dict, frm: dict, to: dict) -> dict:
-    """Points and lines to draw for one option: walk/ride legs and every metro stop on the way."""
+    """Points and lines to draw for one option: walk/ride legs, every metro stop, walkways and station guides."""
     d = D()
     start = (frm["lat"], frm["lng"]) if frm.get("lat") else coords(frm["station"])
     end = (to["lat"], to["lng"]) if to.get("lat") else coords(to["station"])
     segs: list[dict] = []
     stops: dict[str, dict] = {}
+    guided: dict[str, dict] = {}   # station id -> guide, for stations where the rider boards, leaves or changes
 
-    def add_stop(sid: str, role: str, line: str | None) -> None:
-        s = stops.setdefault(sid, {"id": sid, "name": station_name(sid), "lat": coords(sid)[0], "lng": coords(sid)[1],
-                                   "lines": lines_of(sid), "role": "pass", "facts": station_facts(sid)})
+    def add_stop(sid: str, role: str, line: str) -> None:
+        site = site_for(sid, line)
+        key = f"{sid}:{site['id']}" if site else sid
+        lat, lng = site_coords(sid, line)
+        s = stops.setdefault(key, {"id": sid, "name": station_name(sid), "lat": lat, "lng": lng,
+                                   "lines": site["lines"] if site else lines_of(sid), "role": "pass",
+                                   "facts": station_facts(sid), **({"site": site["id"]} if site else {})})
         if role in ("board", "alight", "change"):
             s["role"] = role if s["role"] in ("pass", role) else "change"
+            if guide(sid):
+                guided[sid] = guide(sid)
 
     legs = [i for i in option["items"] if "leg" in i]
     first = next((i for i in legs if i.get("toSt")), None)
@@ -174,9 +227,9 @@ def option_map(option: dict, frm: dict, to: dict) -> dict:
     if option.get("busOnly") or (not route and not first):
         segs.append({"kind": "bus", "name": "PMPML bus", "pts": [list(start), list(end)]})
         return {"start": {"lat": start[0], "lng": start[1], "name": frm["en"]},
-                "end": {"lat": end[0], "lng": end[1], "name": to["en"]}, "segs": segs, "stops": []}
+                "end": {"lat": end[0], "lng": end[1], "name": to["en"]}, "segs": segs, "stops": [], "guides": []}
 
-    first_st = coords(frm["station"])
+    first_st = site_coords(frm["station"], route[0]["line"] if route else None)
     if first:
         segs.append({"kind": first["leg"], "name": _LEG_NAME.get(first["leg"], first["leg"]), "km": first["km"],
                      "min": first["min"], "pts": [list(start), list(first_st)]})
@@ -188,15 +241,26 @@ def option_map(option: dict, frm: dict, to: dict) -> dict:
             role = "board" if k == 0 and i == 0 else "alight" if k == len(ids) - 1 and i == len(route) - 1 \
                 else "change" if k in (0, len(ids) - 1) else "pass"
             add_stop(sid, role, r["line"])
-        segs.append({"kind": "metro", "line": r["line"], "name": f"{d['lines'][r['line']]['name']['en']} Line",
-                     "pts": [list(coords(s)) for s in ids]})
+        pts = [list(site_coords(s, r["line"])) for s in ids]
+        if i and segs and segs[-1]["kind"] == "metro":     # changing line: walk between buildings if they differ
+            prev_end, here = segs[-1]["pts"][-1], pts[0]
+            sid = r["from"]
+            g = guide(sid)
+            if g and g.get("walkway") and haversine(tuple(prev_end), tuple(here)) > 0.03:
+                path = [list(p) for p in g["walkway"]["path"]]
+                if haversine(tuple(path[0]), tuple(prev_end)) > haversine(tuple(path[-1]), tuple(prev_end)):
+                    path.reverse()
+                segs.append({"kind": "walkway", "name": "Covered walkway between the stations", "min": g["walkway"].get("min"),
+                             "pts": path})
+        segs.append({"kind": "metro", "line": r["line"], "name": f"{d['lines'][r['line']]['name']['en']} Line", "pts": pts})
     if last:
-        last_st = coords(route[-1]["to"]) if route else first_st
+        last_st = site_coords(route[-1]["to"], route[-1]["line"]) if route else first_st
         segs.append({"kind": last["leg"], "name": _LEG_NAME.get(last["leg"], last["leg"]), "km": last["km"],
                      "min": last["min"], "pts": [list(last_st), list(end)]})
     return {"start": {"lat": start[0], "lng": start[1], "name": frm["en"]},
             "end": {"lat": end[0], "lng": end[1], "name": to["en"]},
-            "segs": segs, "stops": list(stops.values())}
+            "segs": segs, "stops": list(stops.values()),
+            "guides": [{"id": sid, **g} for sid, g in guided.items()]}
 
 
 # --- bus stops and auto stands from OpenStreetMap ----------------------------

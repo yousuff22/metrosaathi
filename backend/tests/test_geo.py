@@ -50,3 +50,36 @@ def test_known_place_ids_still_work_and_get_a_map():
 def test_geocode_endpoint_uses_the_search(monkeypatch):
     monkeypatch.setattr(geo, "geocode", lambda q, limit=5: [{**VIMAN, "full": "x"}])
     assert client.get("/api/geocode", params={"q": "phoenix"}).json()["results"][0]["label"] == VIMAN["label"]
+
+
+def test_reverse_names_a_gps_point(monkeypatch):
+    monkeypatch.setattr(geo, "reverse", lambda la, ln: {"label": "Viman Nagar", "full": "", "lat": la, "lng": ln})
+    r = client.get("/api/reverse", params={"lat": 18.5621, "lng": 73.9167})
+    assert r.status_code == 200 and r.json()["place"]["label"] == "Viman Nagar"
+
+
+def test_reverse_rejects_a_point_outside_pune():
+    assert client.get("/api/reverse", params={"lat": 19.07, "lng": 72.87}).status_code == 422
+
+
+def test_district_court_map_has_both_buildings_walkway_and_guide():
+    r = client.post("/api/plan", json={"from_id": "blueridge", "to_id": "kothrud", "now": "17:00"})
+    m = r.json()["options"][0]["map"]
+    cc = [s for s in m["stops"] if s["id"] == "civilcourt"]
+    assert {s["site"] for s in cc} == {"main", "pink"}
+    assert any(s["kind"] == "walkway" and s["min"] == 5 for s in m["segs"])
+    pink_end = next(s for s in m["segs"] if s["kind"] == "metro" and s["line"] == "pink")["pts"][-1]
+    assert pink_end == [18.52838, 73.856]          # the Pink Line platform, not the main station
+    assert [g["id"] for g in m["guides"]] == ["civilcourt"]
+
+
+def test_guide_endpoint_has_floors_walkway_and_bus_stop():
+    g = client.get("/api/guide/civilcourt").json()
+    levels = {f["level"] for s in g["sites"] for f in s["floors"]}
+    assert levels == {"-1", "1", "2"} and g["walkway"]["min"] == 5 and g["bus_stops"][0]["lat"] == 18.52694
+    assert client.get("/api/guide/baner").status_code == 404
+
+
+def test_station_info_includes_layout_for_guided_stations():
+    assert "station_layout" in client.get("/api/stations/ramwadi").json()
+    assert "station_layout" not in client.get("/api/stations/baner").json()

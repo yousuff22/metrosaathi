@@ -50,7 +50,7 @@ def test_gemini_calls_tools_and_returns_plan(fake_gemini):
     assert res["status"] == "ok"
     assert [t["fn"] for t in res["trace"]] == ["find_place", "find_place", "plan_trip", "crowd_forecast", "compose_answer"]
     best = res["options"][0]
-    assert best["label"] == "optBest" and best["total"] == 84 and best["fare"] == 75
+    assert best["label"] == "optBest" and best["total"] == 89 and best["fare"] == 75
     assert res["reply"].startswith("संध्याकाळी")
     # Gemini was given our tools and the system prompt.
     first = fake_gemini[0]

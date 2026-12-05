@@ -82,7 +82,8 @@ def _rules(station: str, issue: str | None, note: str, has_photo: bool, now: int
                           complaint_en=en, complaint_mr=mr)
 
 
-def _gemini(station: str, issue: str | None, note: str, photo: tuple[bytes, str] | None, now: int) -> ReportAnalysis:
+def _gemini(station: str, issue: str | None, note: str, photo: tuple[bytes, str] | None, now: int,
+            model: str = agent.MODEL) -> ReportAnalysis:
     from google.genai import types
     prompt = (
         "You sort rider problem reports for Pune Metro.\n"
@@ -97,7 +98,7 @@ def _gemini(station: str, issue: str | None, note: str, photo: tuple[bytes, str]
     if photo:
         parts.append(types.Part.from_bytes(data=photo[0], mime_type=photo[1]))
     resp = agent.client().models.generate_content(
-        model=agent.MODEL, contents=parts,
+        model=model, contents=parts,
         config=types.GenerateContentConfig(response_mime_type="application/json",
                                            response_schema=ReportAnalysis, temperature=0.2))
     return resp.parsed if isinstance(resp.parsed, ReportAnalysis) else ReportAnalysis.model_validate_json(resp.text)
@@ -119,12 +120,14 @@ def analyse(station: str, issue: str | None, note: str, photo_data_url: str | No
     used = "demo"
     result = None
     if agent.client():
-        try:
-            result = _gemini(station, issue, note, photo, now)
-            used = "gemini"
-        except Exception as exc:
-            log.exception("Gemini report analysis failed: %s", exc)
-            used = "demo-fallback"
+        for model in agent.models():
+            try:
+                result = _gemini(station, issue, note, photo, now, model)
+                used = "gemini"
+                break
+            except Exception as exc:
+                log.warning("Gemini report analysis failed on %s: %s", model, exc)
+                used = "demo-fallback"
     if result is None:
         result = _rules(station, issue, note, bool(photo), now)
     rid = "rpt_" + uuid.uuid4().hex[:8]

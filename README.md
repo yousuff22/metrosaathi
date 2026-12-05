@@ -33,6 +33,7 @@ Pune Metro carried about 1.96 lakh riders a day by December 2025, against a fore
 - **Cab and auto pooling:** split one fare with 2 riders going the same way, with a women-only option.
 - **PMPML and government transport:** feeder routes, a bus-only option, live bus tracking in Google Maps, MSRTC bus stands, suburban railway stations and the airport feeder.
 - **Local autos and shared rickshaws:** auto stands, shared six-seater autos, cab pick-up points and a fair fare check.
+- **Any address, with a map:** type a real address (autocomplete from OpenStreetMap) or just say it; the trip is planned from the nearest metro stations and drawn on a map with the metro stops, auto/taxi stands and bus stops.
 - **Late-night mode and step-free routes**, a step-by-step trip guide, trip sharing and a 112 button.
 - **Report a problem** with a photo, voice or text in any language; it is sorted, written up in English and Marathi, and routed to Maha Metro, PMRDA, PMPML, the city corporation, or the RTO and traffic police.
 
@@ -129,7 +130,7 @@ Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
 | `GEMINI_API_KEY` | Gemini API key (Google AI Studio) | none: demo mode |
 | `GOOGLE_GENAI_USE_VERTEXAI` | Use Gemini on Vertex AI instead of a key | `false` |
 | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` | Vertex AI project and region | none |
-| `GEMINI_MODEL` | Any Gemini model with function calling | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Any Gemini model with function calling | `gemini-3.5-flash` |
 | `USE_FIRESTORE` | Store reports and counts in Firestore | `false` (memory) |
 | `CORS_ORIGINS` | Allowed origins if the frontend is hosted elsewhere | `*` |
 

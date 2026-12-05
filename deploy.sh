@@ -11,7 +11,7 @@ PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
 REGION="${REGION:-asia-south1}"            # Mumbai, closest to Pune
 GEMINI_LOCATION="${GEMINI_LOCATION:-us-central1}"
 SERVICE="${SERVICE:-metrosaathi}"
-MODEL="${GEMINI_MODEL:-gemini-2.5-flash}"
+MODEL="${GEMINI_MODEL:-gemini-3.5-flash}"
 
 if [[ -z "${PROJECT}" ]]; then
   echo "Set a project first: gcloud config set project YOUR_PROJECT_ID" >&2

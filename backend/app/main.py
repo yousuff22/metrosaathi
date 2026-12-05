@@ -12,12 +12,12 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent, engine, reports
+from . import agent, engine, geo, reports
 from .data import D, place, station_name
 from .store import store
 
@@ -50,9 +50,17 @@ class AskIn(BaseModel):
     pending: str | None = None
 
 
+class GeoPoint(BaseModel):
+    label: str = Field(..., max_length=120)
+    lat: float
+    lng: float
+
+
 class PlanIn(BaseModel):
-    from_id: str
-    to_id: str
+    from_id: str | None = None
+    to_id: str | None = None
+    from_geo: GeoPoint | None = None   # any address, instead of a known place id
+    to_geo: GeoPoint | None = None
     time: str = ""
     arrive_by: bool = False
     step_free: bool = False
@@ -95,11 +103,36 @@ def ask(body: AskIn) -> dict:
 @app.post("/api/plan")
 def plan(body: PlanIn) -> dict:
     """Plan between two known places (used by the From/To form)."""
-    if not place(body.from_id) or not place(body.to_id):
+    def pick(pid: str | None, g: GeoPoint | None) -> dict:
+        if g:
+            try:
+                return geo.custom_place(g.label, g.lat, g.lng)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc))
+        if pid and place(pid):
+            return place(pid)
         raise HTTPException(404, "Unknown place id")
-    res = agent.plan_direct(body.from_id, body.to_id, body.time, body.arrive_by, body.step_free, now_min(body.now))
+    frm, to = pick(body.from_id, body.from_geo), pick(body.to_id, body.to_geo)
+    res = agent.plan_direct(frm, to, body.time, body.arrive_by, body.step_free, now_min(body.now))
     store.bump("trips")
     return res
+
+
+@app.get("/api/geocode")
+def geocode(q: str = Query(..., min_length=3, max_length=120)) -> dict:
+    """Address suggestions in Pune (OpenStreetMap)."""
+    return {"results": geo.geocode(q)}
+
+
+@app.get("/api/nearby")
+def nearby(pts: str, radius: int = 450) -> dict:
+    """Bus stops and auto stands near "lat,lng;lat,lng" points (OpenStreetMap, best effort)."""
+    try:
+        points = [tuple(float(v) for v in p.split(",")) for p in pts.split(";") if p][:5]
+        assert points and all(len(p) == 2 for p in points)
+    except Exception:
+        raise HTTPException(422, "pts must look like 18.52,73.85;18.55,73.90")
+    return geo.nearby(points, min(max(radius, 200), 800))
 
 
 @app.get("/api/stations/{sid}")
@@ -149,9 +182,10 @@ def pool(body: PoolIn) -> dict:
 def insights() -> dict:
     recent = store.recent_reports(200)
     hot = Counter((r["station"], r["issue"]) for r in recent)
-    return {"metrics": store.metrics(),
-            "hotspots": [{"station": s, "issue": i, "count": n} for (s, i), n in hot.most_common(10)],
-            "mode": agent.mode()}
+    metrics = store.metrics()
+    hotspots = [{"station": s, "issue": i, "count": n} for (s, i), n in hot.most_common(10)]
+    return {"metrics": metrics, "hotspots": hotspots, "mode": agent.mode(),
+            "ai_summary": agent.insights_summary(metrics, hotspots)}
 
 
 FRONTEND = Path(os.getenv("FRONTEND_DIR", Path(__file__).resolve().parents[2] / "frontend"))

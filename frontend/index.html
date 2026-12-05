@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MetroSaathi – Pune door-to-door commute app</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -321,10 +322,35 @@ dialog textarea{width:100%;min-height:210px;border:1px solid var(--line);border-
 .lv0{--lvl:var(--ok)}.lv1{--lvl:var(--bus)}.lv2{--lvl:var(--alert)}
 .spinner{width:28px;height:28px;flex:none;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sugg{display:none;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:0 10px 26px -14px rgba(0,0,0,.45)}
+.sugg.on{display:block}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 12px;font-size:.95rem;cursor:pointer}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover,.sugg button:focus{background:var(--surface-2)}
+.sugg small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.sugg .hint{padding:9px 12px;color:var(--muted);font-size:.88rem}
+.tmapwrap{padding:0;overflow:hidden}
+.tmap{height:340px;width:100%;background:var(--surface-2);z-index:0}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px 4px;font-size:.85rem}
+.tlegend span{display:inline-flex;align-items:center;gap:6px}
+.tlegend i{width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:inline-block}
+.tnote{padding:0 14px 12px;margin:0;font-size:.82rem;color:var(--muted)}
+.pin{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.emo{font-size:18px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.leaflet-container{font-family:inherit}
+.busy{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35)}
+.busy-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px 22px;max-width:360px;width:100%;box-shadow:0 18px 50px -16px rgba(0,0,0,.5)}
+.busy-top{display:flex;align-items:center;gap:14px}
+.busy-top b{display:block;font-size:1.05rem}
+.busy-step{margin-top:2px;font-size:.92rem;opacity:.75}
+.busy-bar{height:4px;border-radius:4px;background:var(--line);margin-top:16px;overflow:hidden}
+.busy-bar i{display:block;height:100%;width:40%;background:var(--ink);border-radius:4px;animation:busyslide 1.3s ease-in-out infinite}
+@keyframes busyslide{0%{margin-left:-40%}100%{margin-left:100%}}
 input[type=range]{width:100%;accent-color:var(--ink)}
 .li svg.i{vertical-align:-3px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -488,7 +514,7 @@ I18N.en = {
   lateBanner:'It’s late. At most stations, feeder buses and many autos stop around 10:30 pm, so plans now use a safer last leg.',
   stepFreeOn:'Step-free trips are on. Plans avoid long walks and use lifts.', stepFreeOff:'Step-free trips are off.',
   planTitle:'Plan a trip', askLabel:'Say it in your own words', orPick:'Or choose places',
-  from:'From', to:'To', fromPh:'Starting point', toPh:'Destination', swap:'Swap',
+  from:'From', to:'To', fromPh:'Starting point or any address', toPh:'Destination or any address', swap:'Swap',
   when:'When', leaveNow:'Leave now', leaveAt:'Leave at', arriveBy:'Arrive by',
   stepFree:'Step-free route', stepFreeHint:'Avoids long walks and stairs. Good for wheelchairs, prams and older riders.',
   find:'Find routes', needBoth:'Choose where you’re starting and where you’re going.',
@@ -609,7 +635,7 @@ I18N.mr = {
   lateBanner:'उशीर झाला आहे. बहुतेक स्थानकांवर फीडर बस आणि अनेक रिक्षा रात्री 10:30 च्या सुमारास बंद होतात, म्हणून प्लॅनमध्ये सुरक्षित शेवटचा टप्पा दिला जातो.',
   stepFreeOn:'पायऱ्यांशिवाय प्रवास सुरू. लांब चालणे टाळले जाईल आणि लिफ्ट वापरली जाईल.', stepFreeOff:'पायऱ्यांशिवाय प्रवास बंद.',
   planTitle:'प्रवास ठरवा', askLabel:'तुमच्या शब्दांत सांगा', orPick:'किंवा ठिकाणे निवडा',
-  from:'कुठून', to:'कुठे', fromPh:'सुरुवातीचे ठिकाण', toPh:'पोहोचायचे ठिकाण', swap:'अदलाबदल',
+  from:'कुठून', to:'कुठे', fromPh:'सुरुवातीचे ठिकाण किंवा कोणताही पत्ता', toPh:'पोहोचायचे ठिकाण किंवा कोणताही पत्ता', swap:'अदलाबदल',
   when:'केव्हा', leaveNow:'आत्ता निघा', leaveAt:'या वेळी निघा', arriveBy:'या वेळेपर्यंत पोहोचा',
   stepFree:'पायऱ्या नसलेला मार्ग', stepFreeHint:'लांब चालणे आणि पायऱ्या टाळतो. व्हीलचेअर, प्रॅम आणि ज्येष्ठांसाठी योग्य.',
   find:'मार्ग शोधा', needBoth:'कुठून निघताय आणि कुठे जायचंय ते निवडा.',
@@ -730,7 +756,7 @@ I18N.hi = {
   lateBanner:'देर हो चुकी है। ज़्यादातर स्टेशनों पर फीडर बसें और कई ऑटो रात करीब 10:30 बजे बंद हो जाते हैं, इसलिए प्लान में सुरक्षित आखिरी हिस्सा दिया जाता है।',
   stepFreeOn:'बिना सीढ़ी यात्रा चालू। लंबी पैदल दूरी से बचा जाएगा और लिफ्ट ली जाएगी।', stepFreeOff:'बिना सीढ़ी यात्रा बंद।',
   planTitle:'यात्रा प्लान करें', askLabel:'अपने शब्दों में बताएं', orPick:'या जगहें चुनें',
-  from:'कहाँ से', to:'कहाँ तक', fromPh:'शुरुआत की जगह', toPh:'मंज़िल', swap:'अदला-बदली',
+  from:'कहाँ से', to:'कहाँ तक', fromPh:'शुरुआत की जगह या कोई भी पता', toPh:'मंज़िल या कोई भी पता', swap:'अदला-बदली',
   when:'कब', leaveNow:'अभी निकलें', leaveAt:'इस समय निकलें', arriveBy:'इस समय तक पहुँचें',
   stepFree:'बिना सीढ़ी वाला रास्ता', stepFreeHint:'लंबी पैदल दूरी और सीढ़ियों से बचाता है। व्हीलचेयर, प्रैम और बुज़ुर्गों के लिए अच्छा।',
   find:'रास्ते खोजें', needBoth:'चुनें कि आप कहाँ से निकल रहे हैं और कहाँ जाना है।',
@@ -840,6 +866,15 @@ I18N.hi = {
 function load(k, d){ try{ var v = localStorage.getItem('ms:' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function store(k, v){ try{ localStorage.setItem('ms:' + k, JSON.stringify(v)); }catch(e){} }
 var prefs = load('prefs', {lang:'en', size:'normal', sf:false, home:null, work:null, contactName:'', contactPhone:'', clock:null, showAI:true, theme:'system'});
+var customPlaces = load('custom', []);
+customPlaces.forEach(function(c){ if(c && c.id && !placeById(c.id)) PLACES.push(c); });
+function registerPlaces(m){
+  if(!m) return;
+  Object.keys(m).forEach(function(id){
+    if(placeById(id)) return;
+    PLACES.push(m[id]); customPlaces.unshift(m[id]); customPlaces = customPlaces.slice(0, 20); store('custom', customPlaces);
+  });
+}
 var recent = load('recent', []);
 var savedTrips = load('saved', []);
 var myReports = load('reports', []);
@@ -1070,7 +1105,7 @@ function emptiest(vals){ var b = 0; vals.forEach(function(v, i){ if(v < vals[b])
 /* ================= App state ================= */
 var S = {
   lang: I18N[prefs.lang] ? prefs.lang : 'en',
-  plan: {fromText:'', toText:'', when:'now', time:'', sf:!!prefs.sf, msg:null, pick:false},
+  plan: {fromText:'', toText:'', fromGeo:null, toGeo:null, when:'now', time:'', sf:!!prefs.sf, msg:null, pick:false},
   pending: null, options: null, ctx: null, trip: null,
   live: {step:0, fb:null},
   linesTab: 'pink', boardSt: null,
@@ -1251,8 +1286,8 @@ function renderPlan(){
   if(P.msg) h += '<div class="msg' + (P.msgWarn ? ' warn' : '') + '">' + esc(P.msg) + (P.pick ? pickChips() : '') + '</div>';
   h += '<div class="card" style="display:grid;gap:14px"><p class="ftitle" style="margin:0">' + esc(T.orPick) + '</p>';
   h += '<div class="fromto"><div class="fields">' +
-    '<div class="fld"><label for="fFrom">' + esc(T.from) + '</label><input id="fFrom" list="placeList" autocomplete="off" data-bind="fromText" value="' + esc(P.fromText) + '" placeholder="' + esc(T.fromPh) + '"></div>' +
-    '<div class="fld"><label for="fTo">' + esc(T.to) + '</label><input id="fTo" list="placeList" autocomplete="off" data-bind="toText" value="' + esc(P.toText) + '" placeholder="' + esc(T.toPh) + '"></div>' +
+    '<div class="fld"><label for="fFrom">' + esc(T.from) + '</label><input id="fFrom" list="placeList" autocomplete="off" data-bind="fromText" value="' + esc(P.fromText) + '" placeholder="' + esc(T.fromPh) + '"></div><div class="sugg" id="sugg-fromText" role="listbox"></div>' +
+    '<div class="fld"><label for="fTo">' + esc(T.to) + '</label><input id="fTo" list="placeList" autocomplete="off" data-bind="toText" value="' + esc(P.toText) + '" placeholder="' + esc(T.toPh) + '"></div><div class="sugg" id="sugg-toText" role="listbox"></div>' +
     '</div><button type="button" class="round" data-act="swap" aria-label="' + esc(T.swap) + '">' + icon('swap') + '</button></div>';
   h += '<datalist id="placeList">' + PICKABLE.map(function(p){ return '<option value="' + esc(pname(p)) + '">'; }).join('') +
     Object.keys(ST).map(function(id){ return '<option value="' + esc(sname(id)) + '">'; }).join('') + '</datalist>';
@@ -1269,23 +1304,69 @@ function resolvePlace(text){
   if(exact) return exact;
   return findPlaces(text).places[0] || null;
 }
+var BUSY = {
+  en:['Planning your trip','Finding your places…','Checking metro timings…','Comparing routes and fares…','Checking coach crowding…','Writing your answer…'],
+  mr:['तुमचा प्रवास आखत आहे','ठिकाणे शोधत आहे…','मेट्रोच्या वेळा तपासत आहे…','मार्ग आणि भाडे तपासत आहे…','डब्यातील गर्दी तपासत आहे…','उत्तर लिहित आहे…'],
+  hi:['आपकी यात्रा बना रहे हैं','जगहें खोज रहे हैं…','मेट्रो का समय देख रहे हैं…','रूट और किराया मिला रहे हैं…','कोच की भीड़ देख रहे हैं…','जवाब लिख रहे हैं…']
+};
+var busyTimer = null;
+function showBusy(lang){
+  hideBusy();
+  var m = BUSY[lang] || BUSY.en, i = 1, el = document.createElement('div');
+  el.id = 'busy'; el.className = 'busy'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = '<div class="busy-card"><div class="busy-top"><span class="spinner" aria-hidden="true"></span><div><b>' + esc(m[0]) + '</b><div class="busy-step" id="busyStep">' + esc(m[1]) + '</div></div></div><div class="busy-bar" aria-hidden="true"><i></i></div></div>';
+  document.body.appendChild(el);
+  busyTimer = setInterval(function(){ i = Math.min(i + 1, m.length - 1); var st = document.getElementById('busyStep'); if(st) st.textContent = m[i]; }, 1600);
+}
+function hideBusy(){
+  if(busyTimer){ clearInterval(busyTimer); busyTimer = null; }
+  var el = document.getElementById('busy'); if(el) el.remove();
+}
+function geoSel(geo, text){ return geo && geo.label === text ? geo : null; }
+/* One end of the trip: a known place by exact name, else an address from the server, else a fuzzy known place. */
+function resolveEnd(text, geo){
+  var g = geoSel(geo, text); if(g) return Promise.resolve({geo:g});
+  var exact = PLACES.filter(function(p){ return norm(p.en) === norm(text) || norm(p.dv) === norm(text); })[0];
+  if(exact || !S.api) return Promise.resolve(exact ? {place:exact} : (resolvePlace(text) ? {place:resolvePlace(text)} : null));
+  return fetch('api/geocode?q=' + encodeURIComponent(text)).then(function(r){ return r.json(); })
+    .then(function(j){ if(j.results && j.results[0]) return {geo:j.results[0]}; var f = resolvePlace(text); return f ? {place:f} : null; })
+    .catch(function(){ var f = resolvePlace(text); return f ? {place:f} : null; });
+}
 function doFind(){
   var T = L(), P = S.plan;
   if(!P.fromText.trim() || !P.toText.trim()){ P.msg = T.needBoth; P.msgWarn = true; P.pick = false; render(); return; }
-  var f = resolvePlace(P.fromText), t = resolvePlace(P.toText);
-  if(!f || !t){ P.msg = T.unknown(!f ? P.fromText : P.toText); P.msgWarn = true; P.pick = true; S.fillTarget = !f ? 'fromText' : 'toText'; render(); return; }
   var tm = P.when === 'now' ? nowMin() : (toMin(P.time) != null ? toMin(P.time) : nowMin());
-  if(S.api){
-    apiPost('plan', {from_id:f.id, to_id:t.id, time:P.when === 'now' ? '' : hhmm(tm), arrive_by:P.when === 'by', step_free:P.sf, now:hhmm(nowMin())})
-      .then(function(r){ if(r.status === 'same_station'){ P.msg = L().same; P.msgWarn = true; P.pick = false; render(); return; } runPlan(f, t, r.t, r.by, r.sf, S.lang, pname(f) + ' → ' + pname(t), r); })
-      .catch(function(){ apiDown(); runPlan(f, t, tm, P.when === 'by', P.sf, S.lang, pname(f) + ' → ' + pname(t)); });
+  if(!S.api){
+    var f0 = resolvePlace(P.fromText), t0 = resolvePlace(P.toText);
+    if(!f0 || !t0){ P.msg = T.unknown(!f0 ? P.fromText : P.toText); P.msgWarn = true; P.pick = true; S.fillTarget = !f0 ? 'fromText' : 'toText'; render(); return; }
+    runPlan(f0, t0, tm, P.when === 'by', P.sf, S.lang, pname(f0) + ' → ' + pname(t0));
     return;
   }
-  runPlan(f, t, tm, P.when === 'by', P.sf, S.lang, pname(f) + ' → ' + pname(t));
+  showBusy(S.lang);
+  Promise.all([resolveEnd(P.fromText, P.fromGeo), resolveEnd(P.toText, P.toGeo)]).then(function(ends){
+    var fe = ends[0], te = ends[1];
+    if(!fe || !te){ hideBusy(); P.msg = T.unknown(!fe ? P.fromText : P.toText); P.msgWarn = true; P.pick = true; S.fillTarget = !fe ? 'fromText' : 'toText'; render(); return; }
+    var body = {time:P.when === 'now' ? '' : hhmm(tm), arrive_by:P.when === 'by', step_free:P.sf, now:hhmm(nowMin())};
+    if(fe.geo) body.from_geo = {label:fe.geo.label, lat:fe.geo.lat, lng:fe.geo.lng}; else body.from_id = fe.place.id;
+    if(te.geo) body.to_geo = {label:te.geo.label, lat:te.geo.lat, lng:te.geo.lng}; else body.to_id = te.place.id;
+    return apiPost('plan', body).then(function(r){
+      hideBusy(); registerPlaces(r.places);
+      var f = placeById(r.from), t = placeById(r.to);
+      if(r.status === 'same_station'){ P.msg = L().same; P.msgWarn = true; P.pick = false; render(); return; }
+      runPlan(f, t, r.t, r.by, r.sf, S.lang, pname(f) + ' → ' + pname(t), r);
+    });
+  }).catch(function(err){
+    hideBusy();
+    if(err && /HTTP 422/.test(err.message)){ P.msg = 'That address is outside the area MetroSaathi covers (Pune and Pimpri-Chinchwad).'; P.msgWarn = true; P.pick = false; render(); return; }
+    apiDown(); var f = resolvePlace(P.fromText), t = resolvePlace(P.toText);
+    if(f && t) runPlan(f, t, tm, P.when === 'by', P.sf, S.lang, pname(f) + ' → ' + pname(t));
+    else { P.msg = T.unknown(!f ? P.fromText : P.toText); P.msgWarn = true; P.pick = true; render(); }
+  });
 }
 function runPlan(from, to, t, by, sf, lang, q, server){
   var T = I18N[lang];
   S.plan.fromText = pname(from, lang); S.plan.toText = pname(to, lang); S.plan.sf = sf;
+  S.plan.fromGeo = from.custom ? {label:from.en, lat:from.lat, lng:from.lng} : null; S.plan.toGeo = to.custom ? {label:to.en, lat:to.lat, lng:to.lng} : null;
   if(from.station === to.station){ S.plan.msg = T.same; S.plan.msgWarn = true; S.plan.pick = false; go('plan'); render(); return; }
   S.plan.msg = null;
   S.options = server ? server.options.map(hydratePlan) : makeOptions(from, to, t, by, sf);
@@ -1321,6 +1402,77 @@ function handleAsk(q){
   runPlan(places[0], places[1], t, by, sf, lang, q);
 }
 
+/* ================= Map (Leaflet + OpenStreetMap) ================= */
+var MAPL = {
+  en:{title:'Your trip on the map', metro:'Metro stop', auto:'Auto / taxi stand', bus:'Bus stop / stand', start:'Start', end:'Destination', loading:'Looking for nearby bus stops and auto stands…',
+      found:function(n){ return n + ' nearby bus stops and auto stands from OpenStreetMap.'; }, none:'Could not load nearby bus stops right now. Metro stops and station transport are shown.',
+      approx:'Lines between stops are straight and approximate.', taxi:'Taxi stand here', share:function(x){ return 'Shared autos to ' + x; }, hub:{msrtc:'MSRTC bus stand', pmpmlHub:'PMPML bus hub', railway:'Railway station', localTrain:'Local train link', airportFeeder:'Airport feeder bus', allLines:'All three lines meet here'}},
+  mr:{title:'नकाशावर तुमचा प्रवास', metro:'मेट्रो स्थानक', auto:'रिक्षा / टॅक्सी थांबा', bus:'बस थांबा / स्थानक', start:'सुरुवात', end:'पोहोचण्याचे ठिकाण', loading:'जवळचे बस थांबे आणि रिक्षा थांबे शोधत आहे…',
+      found:function(n){ return 'OpenStreetMap वरून जवळचे ' + n + ' बस थांबे आणि रिक्षा थांबे.'; }, none:'जवळचे बस थांबे आत्ता मिळाले नाहीत. मेट्रो स्थानके आणि स्थानकावरील वाहतूक दाखवली आहे.',
+      approx:'थांब्यांमधील रेषा सरळ आणि अंदाजे आहेत.', taxi:'येथे टॅक्सी थांबा', share:function(x){ return 'शेअर रिक्षा: ' + x; }, hub:{msrtc:'एसटी बस स्थानक', pmpmlHub:'पीएमपीएमएल बस केंद्र', railway:'रेल्वे स्थानक', localTrain:'लोकल ट्रेन जोडणी', airportFeeder:'विमानतळ फीडर बस', allLines:'तिन्ही मार्ग येथे मिळतात'}},
+  hi:{title:'नक्शे पर आपकी यात्रा', metro:'मेट्रो स्टेशन', auto:'ऑटो / टैक्सी स्टैंड', bus:'बस स्टॉप / स्टैंड', start:'शुरुआत', end:'मंज़िल', loading:'पास के बस स्टॉप और ऑटो स्टैंड खोज रहे हैं…',
+      found:function(n){ return 'OpenStreetMap से पास के ' + n + ' बस स्टॉप और ऑटो स्टैंड।'; }, none:'पास के बस स्टॉप अभी नहीं मिले। मेट्रो स्टेशन और स्टेशन की परिवहन सुविधा दिखाई गई है।',
+      approx:'स्टॉप के बीच की रेखाएँ सीधी और अनुमानित हैं।', taxi:'यहाँ टैक्सी स्टैंड', share:function(x){ return 'शेयर ऑटो: ' + x; }, hub:{msrtc:'एसटी बस स्टैंड', pmpmlHub:'पीएमपीएमएल बस केंद्र', railway:'रेलवे स्टेशन', localTrain:'लोकल ट्रेन कनेक्शन', airportFeeder:'एयरपोर्ट फीडर बस', allLines:'तीनों लाइनें यहाँ मिलती हैं'}}
+};
+S.map = null;
+function cssColor(v){
+  var m = /var\((--[\w-]+)\)/.exec(v || ''); if(!m) return v || '#555';
+  return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim() || '#555';
+}
+function mapCard(opt, lang){
+  if(!opt || !opt.map || !window.L) return '';
+  var M = MAPL[lang] || MAPL.en;
+  return '<div class="card tmapwrap"><div class="tmap" role="img" aria-label="' + esc(M.title) + '"></div>' +
+    '<div class="tlegend"><span><i style="border-color:var(--purple)"></i>' + esc(M.metro) + '</span><span>🛺 ' + esc(M.auto) + '</span><span>🚌 ' + esc(M.bus) + '</span></div>' +
+    '<p class="tnote">' + esc(M.loading) + ' ' + esc(M.approx) + '</p></div>';
+}
+function pinIcon(txt, color){ return window.L.divIcon({className:'', html:'<div class="pin" style="width:28px;height:28px;background:' + color + '">' + txt + '</div>', iconSize:[28,28], iconAnchor:[14,14]}); }
+function emoIcon(e){ return window.L.divIcon({className:'', html:'<div class="emo">' + e + '</div>', iconSize:[20,20], iconAnchor:[10,10]}); }
+function mountMap(opt, lang){
+  var root = $('#v-' + S.view), el = root && $('.tmap', root); if(!el || !opt || !opt.map || !window.L) return;
+  var LF = window.L, M = MAPL[lang] || MAPL.en, m = opt.map;
+  var map = S.map = LF.map(el, {scrollWheelZoom:false, zoomControl:true});
+  LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  var all = [[m.start.lat, m.start.lng], [m.end.lat, m.end.lng]];
+  m.segs.forEach(function(sg){
+    var col = sg.kind === 'metro' ? cssColor('var(--' + sg.line + ')') : cssColor(MODE_COLOR[sg.kind] || 'var(--walk)');
+    LF.polyline(sg.pts, {color:col, weight:sg.kind === 'metro' ? 6 : 4, opacity:.9, dashArray:sg.kind === 'walk' ? '2 8' : null, lineCap:'round'})
+      .bindTooltip(sg.name + (sg.km ? ' · ' + sg.km + ' km' : '') + (sg.min ? ' · ' + sg.min + ' min' : '')).addTo(map);
+    sg.pts.forEach(function(pt){ all.push(pt); });
+  });
+  var tag = function(s){ return s; };
+  m.stops.forEach(function(st){
+    var big = st.role !== 'pass', col = cssColor('var(--' + (st.lines[0] || 'purple') + ')');
+    var facts = st.facts.map(function(f){
+      if(f === 'taxi') return '🛺 ' + M.taxi;
+      if(f.indexOf('share:') === 0) return '🛺 ' + M.share(f.slice(6));
+      if(f.indexOf('hub:') === 0) return '🚌 ' + ((M.hub || {})[f.slice(4)] || f.slice(4));
+      return ''; }).filter(Boolean);
+    LF.circleMarker([st.lat, st.lng], {radius:big ? 9 : 6, color:col, weight:4, fillColor:'#fff', fillOpacity:1})
+      .bindPopup('<b>' + esc(st.name) + '</b><br>' + esc(st.lines.map(function(l){ return lname(l, lang); }).join(' + ')) + (facts.length ? '<br>' + facts.map(esc).join('<br>') : '')).addTo(map);
+    var hasAuto = st.facts.some(function(f){ return f === 'taxi' || f.indexOf('share:') === 0; });
+    var hasBus = st.facts.some(function(f){ return f === 'hub:msrtc' || f === 'hub:pmpmlHub'; });
+    if(hasAuto) LF.marker([st.lat + .0006, st.lng + .0007], {icon:emoIcon('🛺'), zIndexOffset:300}).bindPopup('<b>' + esc(st.name) + '</b><br>' + esc(M.auto)).addTo(map);
+    if(hasBus) LF.marker([st.lat - .0006, st.lng + .0007], {icon:emoIcon('🚌'), zIndexOffset:300}).bindPopup('<b>' + esc(st.name) + '</b><br>' + esc(M.bus)).addTo(map);
+  });
+  LF.marker([m.start.lat, m.start.lng], {icon:pinIcon('A', '#2C8653'), zIndexOffset:1000}).bindPopup('<b>' + esc(M.start) + '</b><br>' + esc(m.start.name)).addTo(map);
+  LF.marker([m.end.lat, m.end.lng], {icon:pinIcon('B', '#A93B28'), zIndexOffset:1000}).bindPopup('<b>' + esc(M.end) + '</b><br>' + esc(m.end.name)).addTo(map);
+  map.fitBounds(all, {padding:[28, 28], maxZoom:15});
+  setTimeout(function(){ if(S.map === map) map.invalidateSize(); }, 150);
+  // Real bus stops and auto stands from OpenStreetMap, loaded after the map is shown.
+  if(!S.api) { var n0 = $('.tnote', root); if(n0) n0.textContent = M.approx; return; }
+  var stp = m.stops.filter(function(x){ return x.role === 'board' || x.role === 'alight'; });
+  var pts = [[m.start.lat, m.start.lng]].concat(stp.map(function(x){ return [x.lat, x.lng]; })).concat([[m.end.lat, m.end.lng]]).slice(0, 5);
+  fetch('api/nearby?pts=' + pts.map(function(q){ return q[0] + ',' + q[1]; }).join(';')).then(function(r){ return r.json(); }).then(function(j){
+    if(S.map !== map) return;
+    var note = $('.tnote', root);
+    (j.items || []).forEach(function(it){
+      LF.marker([it.lat, it.lng], {icon:emoIcon(it.kind === 'bus' ? '🚌' : '🛺')}).bindPopup('<b>' + esc(it.name) + '</b><br>' + esc(it.kind === 'bus' ? M.bus : M.auto)).addTo(map);
+    });
+    if(note) note.textContent = (j.ok && j.items.length ? M.found(j.items.length) : M.none) + ' ' + M.approx;
+  }).catch(function(){ var note = $('.tnote', root); if(note && S.map === map) note.textContent = M.none + ' ' + M.approx; });
+}
+
 /* ================= Routes ================= */
 function renderRoutes(){
   var T = L(), c = S.ctx, h = '';
@@ -1328,6 +1480,7 @@ function renderRoutes(){
   h += '<button type="button" class="back" data-act="nav" data-to="plan">' + icon('back') + esc(T.editTrip) + '</button>';
   h += '<div class="v-head"><h1>' + esc(T.routesTitle) + '</h1><p class="lead">' + esc(pname(c.from)) + ' → ' + esc(pname(c.to)) + '. ' + esc(whenTxt) + (c.sf ? '. ' + esc(T.stepFree) : '') + '</p></div>';
   if(S.options.some(function(p){ return p.late; })) h += '<div class="banner">' + icon('shield') + '<p>' + esc(T.lateBanner) + '</p></div>';
+  h += mapCard(S.options[0], S.lang);
   h += S.options.map(function(p, i){
     return '<button type="button" class="route' + (i === 0 ? ' best' : '') + '" data-act="pickRoute" data-i="' + i + '">' +
       '<span class="route-top"><span><b>' + p.total + ' ' + esc(T.min) + '</b> <span class="pill">' + esc(T[p.label]) + '</span></span><span class="fare">₹' + p.fare + '</span></span>' +
@@ -1380,6 +1533,7 @@ function renderTrip(){
     '<div class="stat"><b>' + fmt(p.depart, lang) + '</b><span>' + esc(T.leave) + '</span></div>' +
     '<div class="stat"><b>' + fmt(p.arrive, lang) + '</b><span>' + esc(T.arrive) + '</span></div>' +
     '<div class="stat"><b>₹' + p.fare + '</b><span>' + esc(T.fare) + '</span></div></div></div>';
+  h += mapCard(p, lang);
   h += '<div class="card">' + stripHtml(p, lang) + '</div>';
   h += notesHtml(p, lang);
   var isSaved = savedTrips.some(function(s){ return s.from === tr.from.id && s.to === tr.to.id; });
@@ -1847,11 +2001,14 @@ function parseHash(){
 }
 function render(){
   var r = parseHash();
+  if(S.map){ try{ S.map.remove(); }catch(e){} S.map = null; }
   S.view = r.name; currentArg = r.arg;
   $$('.view').forEach(function(v){ v.hidden = v.id !== 'v-' + r.name; });
   var el = $('#v-' + r.name);
   el.innerHTML = r.name === 'station' ? renderStation(r.arg) : VIEWS[r.name]();
   if(r.name === 'insights' && S.api) loadApiInsights();
+  if(r.name === 'routes' && S.options) mountMap(S.options[0], S.lang);
+  if(r.name === 'trip' && S.trip) mountMap(S.trip.p, S.trip.lang);
   var nav = NAV_OF[r.name];
   $$('.tabbar a').forEach(function(a){ if(a.getAttribute('data-nav') === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   var titles = {pool:L().poolTitle, fare:L().fareTitle, home:'MetroSaathi', plan:L().planTitle, routes:L().routesTitle, trip:L().routesTitle, live:L().liveTitle, lines:L().linesTitle, station:ST[r.arg] ? sname(r.arg) : L().linesTitle, report:L().reportTitle, insights:'Insights', prefs:L().prefsTitle};
@@ -1951,9 +2108,31 @@ document.addEventListener('submit', function(e){
   var f = e.target.closest('[data-form="ask"]'); if(!f) return;
   e.preventDefault(); var q = f.q.value; f.q.value = ''; handleAsk(q);
 });
+S.sugg = {fromText:[], toText:[]};
+var suggTimer = {}, suggSeq = {};
+function suggestAddr(field, text){
+  var g = field === 'fromText' ? 'fromGeo' : 'toGeo';
+  if(S.plan[g] && S.plan[g].label !== text) S.plan[g] = null;
+  var box = $('#sugg-' + field); clearTimeout(suggTimer[field]);
+  if(!S.api || !box){ return; }
+  text = (text || '').trim();
+  if(text.length < 3){ S.sugg[field] = []; box.className = 'sugg'; box.innerHTML = ''; return; }
+  suggTimer[field] = setTimeout(function(){
+    var n = suggSeq[field] = (suggSeq[field] || 0) + 1;
+    box.className = 'sugg on'; box.innerHTML = '<div class="hint">Searching addresses…</div>';
+    fetch('api/geocode?q=' + encodeURIComponent(text)).then(function(r){ return r.json(); }).then(function(j){
+      if(n !== suggSeq[field]) return;
+      var list = j.results || []; S.sugg[field] = list;
+      box.className = 'sugg on';
+      box.innerHTML = list.length ? list.map(function(x, i){ return '<button type="button" data-act="pickAddr" data-t="' + field + '" data-i="' + i + '">' + icon('pin') + ' ' + esc(x.label) + '<small>' + esc(x.full) + '</small></button>'; }).join('')
+        : '<div class="hint">No address found. Try a landmark or area, or pick a known place from the list.</div>';
+    }).catch(function(){ box.className = 'sugg'; });
+  }, 550);
+}
 document.addEventListener('input', function(e){
   var b = e.target.getAttribute && e.target.getAttribute('data-bind'); if(!b) return;
   if(b === 'fromText' || b === 'toText' || b === 'time') S.plan[b] = e.target.value;
+  if(b === 'fromText' || b === 'toText') suggestAddr(b, e.target.value);
   if(b === 'rNote') S.report.note = e.target.value;
   if(b === 'fareKm'){ S.fare.km = +e.target.value; var o = $('#fareOut'); if(o) o.innerHTML = fareOutHtml(); var k = $('#fareKmOut'); if(k) k.textContent = L().kmLbl(S.fare.km); }
 });
@@ -1983,7 +2162,8 @@ document.addEventListener('click', function(e){
     case 'nav': go(a.getAttribute('data-to')); break;
     case 'example': handleAsk(a.getAttribute('data-q')); break;
     case 'mic': startVoice(a.getAttribute('data-target'), a); break;
-    case 'swap': var x = S.plan.fromText; S.plan.fromText = S.plan.toText; S.plan.toText = x; render(); break;
+    case 'swap': var x = S.plan.fromText; S.plan.fromText = S.plan.toText; S.plan.toText = x; var xg = S.plan.fromGeo; S.plan.fromGeo = S.plan.toGeo; S.plan.toGeo = xg; render(); break;
+    case 'pickAddr': var sg = (S.sugg[a.getAttribute('data-t')] || [])[+a.getAttribute('data-i')]; if(sg){ var tk = a.getAttribute('data-t'); S.plan[tk] = sg.label; S.plan[tk === 'fromText' ? 'fromGeo' : 'toGeo'] = sg; S.sugg[tk] = []; render(); } break;
     case 'when': S.plan.when = a.getAttribute('data-v'); if(S.plan.when !== 'now' && !S.plan.time) S.plan.time = hhmm(nowMin()); render(); break;
     case 'find': doFind(); break;
     case 'fillPlace':
@@ -2082,7 +2262,9 @@ function hydratePlan(o){
 }
 function apiAsk(q, lang){
   var T = I18N[lang];
+  showBusy(lang);
   apiPost('ask', {q:q, now:hhmm(nowMin()), step_free:!!prefs.sf, pending:S.pending ? S.pending.id : null}).then(function(r){
+    hideBusy(); registerPlaces(r.places);
     if(r.status === 'need_more'){
       var one = r.pending ? placeById(r.pending) : null; S.pending = one; S.plan.when = 'now';
       S.plan.msg = r.reply || (one ? T.askOther(pname(one, lang)) : T.notFound); S.plan.msgWarn = false; S.plan.pick = true;
@@ -2095,13 +2277,13 @@ function apiAsk(q, lang){
     if(r.status === 'same_station'){ S.plan.msg = r.reply || T.same; S.plan.msgWarn = true; S.plan.pick = false; S.plan.fromText = pname(from, lang); S.plan.toText = pname(to, lang); go('plan'); render(); return; }
     S.plan.when = r.by ? 'by' : (Math.abs(mod(r.t - nowMin())) <= 1 ? 'now' : 'at'); S.plan.time = hhmm(r.t);
     runPlan(from, to, r.t, r.by, r.sf, lang, q, r);
-  }).catch(function(){ apiDown(); handleAsk(q); });
+  }).catch(function(){ hideBusy(); apiDown(); handleAsk(q); });
 }
 function loadApiInsights(){
   fetch('api/insights').then(function(r){ return r.json(); }).then(function(j){
     var el = $('#apiIns'); if(!el) return;
     var m = j.metrics || {}, rows = [['Trips planned', m.trips || 0], ['Follow-up questions', m.questions || 0], ['Marathi', m.lang_mr || 0], ['Hindi', m.lang_hi || 0], ['English', m.lang_en || 0], ['Problem reports', m.reports || 0], ['Pooled rides', m.pools || 0], ['Saved by pooling', '₹' + (m.pool_saved || 0)]];
-    el.innerHTML = '<div class="card"><h2>Live from the server</h2><p class="small muted" style="margin:-4px 0 10px">Real counts recorded by the MetroSaathi API (' + esc(j.mode === 'gemini' ? 'Gemini' : 'demo mode') + ').</p><div class="kpis">' + rows.map(function(x){ return '<div class="kpi"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div></div>';
+    el.innerHTML = '<div class="card"><h2>Live from the server</h2><p class="small muted" style="margin:-4px 0 10px">Real counts recorded by the MetroSaathi API (' + esc(j.mode === 'gemini' ? 'Gemini' : 'demo mode') + ').</p><div class="kpis">' + rows.map(function(x){ return '<div class="kpi"><b>' + esc(x[1]) + '</b><span>' + x[0] + '</span></div>'; }).join('') + '</div>' + (j.ai_summary ? '<p class="say" style="margin-top:12px"><span class="pill" style="margin-right:6px">Gemini</span>' + esc(j.ai_summary) + '</p>' : '') + '</div>';
   }).catch(function(){});
 }
 

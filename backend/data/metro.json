@@ -2,159 +2,237 @@
  "stations": {
   "pcmc": {
    "en": "PCMC",
-   "mr": "पीसीएमसी"
+   "mr": "पीसीएमसी",
+   "lat": 18.6286,
+   "lng": 73.8009
   },
   "santtukaram": {
    "en": "Sant Tukaram Nagar",
-   "mr": "संत तुकाराम नगर"
+   "mr": "संत तुकाराम नगर",
+   "lat": 18.6249,
+   "lng": 73.8081
   },
   "bhosari": {
    "en": "Bhosari (Nashik Phata)",
-   "mr": "भोसरी (नाशिक फाटा)"
+   "mr": "भोसरी (नाशिक फाटा)",
+   "lat": 18.6155,
+   "lng": 73.8156
   },
   "kasarwadi": {
    "en": "Kasarwadi",
-   "mr": "कासारवाडी"
+   "mr": "कासारवाडी",
+   "lat": 18.607,
+   "lng": 73.8203
   },
   "phugewadi": {
    "en": "Phugewadi",
-   "mr": "फुगेवाडी"
+   "mr": "फुगेवाडी",
+   "lat": 18.5979,
+   "lng": 73.8264
   },
   "dapodi": {
    "en": "Dapodi",
-   "mr": "दापोडी"
+   "mr": "दापोडी",
+   "lat": 18.5817,
+   "lng": 73.8337
   },
   "bopodi": {
    "en": "Bopodi",
-   "mr": "बोपोडी"
+   "mr": "बोपोडी",
+   "lat": 18.5703,
+   "lng": 73.8369
   },
   "khadki": {
    "en": "Khadki",
-   "mr": "खडकी"
+   "mr": "खडकी",
+   "lat": 18.5642,
+   "lng": 73.841
   },
   "rangehills": {
    "en": "Range Hills",
-   "mr": "रेंज हिल्स"
+   "mr": "रेंज हिल्स",
+   "lat": 18.5567,
+   "lng": 73.8346
   },
   "shivajinagar": {
    "en": "Shivaji Nagar",
-   "mr": "शिवाजीनगर"
+   "mr": "शिवाजीनगर",
+   "lat": 18.5308,
+   "lng": 73.8481
   },
   "civilcourt": {
    "en": "Civil Court",
-   "mr": "सिव्हिल कोर्ट"
+   "mr": "सिव्हिल कोर्ट",
+   "lat": 18.5282,
+   "lng": 73.8554
   },
   "budhwar": {
    "en": "Budhwar Peth",
-   "mr": "बुधवार पेठ"
+   "mr": "बुधवार पेठ",
+   "lat": 18.5173,
+   "lng": 73.8545
   },
   "mandai": {
    "en": "Mandai",
-   "mr": "मंडई"
+   "mr": "मंडई",
+   "lat": 18.5107,
+   "lng": 73.8556
   },
   "swargate": {
    "en": "Swargate",
-   "mr": "स्वारगेट"
+   "mr": "स्वारगेट",
+   "lat": 18.5018,
+   "lng": 73.8588
   },
   "vanaz": {
    "en": "Vanaz",
-   "mr": "वनाज"
+   "mr": "वनाज",
+   "lat": 18.508,
+   "lng": 73.8067
   },
   "anandnagar": {
    "en": "Anand Nagar",
-   "mr": "आनंद नगर"
+   "mr": "आनंद नगर",
+   "lat": 18.5086,
+   "lng": 73.8128
   },
   "idealcolony": {
    "en": "Ideal Colony",
-   "mr": "आयडियल कॉलनी"
+   "mr": "आयडियल कॉलनी",
+   "lat": 18.5075,
+   "lng": 73.819
   },
   "nalstop": {
    "en": "Nal Stop",
-   "mr": "नळ स्टॉप"
+   "mr": "नळ स्टॉप",
+   "lat": 18.5084,
+   "lng": 73.83
   },
   "garware": {
    "en": "Garware College",
-   "mr": "गरवारे कॉलेज"
+   "mr": "गरवारे कॉलेज",
+   "lat": 18.5103,
+   "lng": 73.8369
   },
   "deccan": {
    "en": "Deccan Gymkhana",
-   "mr": "डेक्कन जिमखाना"
+   "mr": "डेक्कन जिमखाना",
+   "lat": 18.5167,
+   "lng": 73.8414
   },
   "sambhaji": {
    "en": "Sambhaji Udyan",
-   "mr": "संभाजी उद्यान"
+   "mr": "संभाजी उद्यान",
+   "lat": 18.5228,
+   "lng": 73.845
   },
   "pmc": {
    "en": "PMC",
-   "mr": "पीएमसी"
+   "mr": "पीएमसी",
+   "lat": 18.5286,
+   "lng": 73.8524
   },
   "mangalwar": {
    "en": "Mangalwar Peth",
-   "mr": "मंगळवार पेठ"
+   "mr": "मंगळवार पेठ",
+   "lat": 18.529,
+   "lng": 73.863
   },
   "punestation": {
    "en": "Pune Railway Station",
-   "mr": "पुणे रेल्वे स्टेशन"
+   "mr": "पुणे रेल्वे स्टेशन",
+   "lat": 18.5289,
+   "lng": 73.8743
   },
   "rubyhall": {
    "en": "Ruby Hall Clinic",
-   "mr": "रुबी हॉल क्लिनिक"
+   "mr": "रुबी हॉल क्लिनिक",
+   "lat": 18.5355,
+   "lng": 73.8771
   },
   "bundgarden": {
    "en": "Bund Garden",
-   "mr": "बंड गार्डन"
+   "mr": "बंड गार्डन",
+   "lat": 18.5381,
+   "lng": 73.88
   },
   "yerawada": {
    "en": "Yerawada",
-   "mr": "येरवडा"
+   "mr": "येरवडा",
+   "lat": 18.5493,
+   "lng": 73.8937
   },
   "kalyaninagar": {
    "en": "Kalyani Nagar",
-   "mr": "कल्याणी नगर"
+   "mr": "कल्याणी नगर",
+   "lat": 18.546,
+   "lng": 73.902
   },
   "ramwadi": {
    "en": "Ramwadi",
-   "mr": "रामवाडी"
+   "mr": "रामवाडी",
+   "lat": 18.5495,
+   "lng": 73.915
   },
   "maan": {
    "en": "Maan (Megapolis Circle)",
-   "mr": "माण (मेगापोलिस सर्कल)"
+   "mr": "माण (मेगापोलिस सर्कल)",
+   "lat": 18.5987,
+   "lng": 73.691
   },
   "infosys2": {
    "en": "Infosys Phase II",
-   "mr": "इन्फोसिस फेज 2"
+   "mr": "इन्फोसिस फेज 2",
+   "lat": 18.587,
+   "lng": 73.716
   },
   "hinjewadi": {
    "en": "Hinjewadi",
-   "mr": "हिंजवडी"
+   "mr": "हिंजवडी",
+   "lat": 18.5912,
+   "lng": 73.7378
   },
   "wakad": {
    "en": "Wakad Chowk",
-   "mr": "वाकड चौक"
+   "mr": "वाकड चौक",
+   "lat": 18.5989,
+   "lng": 73.7609
   },
   "balewadistadium": {
    "en": "Balewadi Stadium",
-   "mr": "बालेवाडी स्टेडियम"
+   "mr": "बालेवाडी स्टेडियम",
+   "lat": 18.579,
+   "lng": 73.772
   },
   "balewadiphata": {
    "en": "Balewadi Phata",
-   "mr": "बालेवाडी फाटा"
+   "mr": "बालेवाडी फाटा",
+   "lat": 18.57,
+   "lng": 73.778
   },
   "baner": {
    "en": "Baner",
-   "mr": "बाणेर"
+   "mr": "बाणेर",
+   "lat": 18.559,
+   "lng": 73.7868
   },
   "krishi": {
    "en": "Krishi Anusandhan",
-   "mr": "कृषी अनुसंधान"
+   "mr": "कृषी अनुसंधान",
+   "lat": 18.5436,
+   "lng": 73.801
   },
   "sppu": {
    "en": "University (SPPU)",
-   "mr": "विद्यापीठ (SPPU)"
+   "mr": "विद्यापीठ (SPPU)",
+   "lat": 18.552,
+   "lng": 73.825
   },
   "agricollege": {
    "en": "Agriculture College",
-   "mr": "कृषी महाविद्यालय"
+   "mr": "कृषी महाविद्यालय",
+   "lat": 18.533,
+   "lng": 73.843
   }
  },
  "lines": {
